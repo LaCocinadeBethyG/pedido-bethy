@@ -222,6 +222,7 @@
   .aviso24 h2{color:var(--rojo);font-size:20px;margin:0 0 10px;text-transform:none;letter-spacing:0}
   .aviso24 p{margin:0 0 10px;font-size:15.5px;line-height:1.45}
   .aviso24 .lema{font-weight:800;color:var(--verde,#0f4a2b)}
+  .peso-nota{display:inline-block;font-size:12.5px;color:var(--gris)}
   .dd .lleva{display:block;font-size:14px;color:#335f1c;background:var(--verde-bg);border-radius:8px;padding:6px 10px;margin-top:8px}
   .gravy-box{margin-top:12px;border:2px solid var(--naranja);border-radius:12px;padding:12px;background:#fff8ef}
   .gravy-box h3{margin:0 0 4px;font-size:17px;color:#a8641a}
@@ -575,7 +576,7 @@ const MENU = {
   ],
   especial:[
     {id:"lechon", n:"Lechón al horno", d:"Doradito y crujiente, bañado en su exquisita salsa cremosa de habanero.", p:0, cotiza:true, kilos:true, sinGravy:true, extra:{label:"Salsa de habanero", ops:["Con salsa","Sin salsa"]}, precio:"$150 por kilo", msg:"", img:"lechon", aviso:"<b>Importante:</b> tú consigues el lechón y lo traes a la cocina completamente listo y limpio, sin vellos. Nosotros lo horneamos y lo recoges el día y la hora de tu pedido. Se cobra a <b>$150 el kilo</b>.<br>¿No sabes dónde conseguirlo? Tenemos referencias y contactos: <a href=\"tel:+526181708511\">habla con un representante</a>."},
-    {id:"pavipollo", n:"Pavipollo", d:"Es un pollo grande o un pavo chico, con la misma preparación de nuestro tradicional pavo navideño.", p:0, cotiza:true, precio:"Precio por cotizar", msg:"precio por cotizar (sujeto a disponibilidad)", aviso:"<b>Sujeto a disponibilidad.</b> Te confirmamos el precio por WhatsApp."},
+    {id:"pavipollo", n:"Pavipollo", d:"Es un pollo grande o un pavo chico, con la misma preparación de nuestro tradicional pavo navideño. <small class=\"peso-nota\">(Pesa entre 3 y 4 kilos)</small>", p:0, cotiza:true, precio:"Se aparta con $1,000", msg:"se aparta con $1,000; el costo se confirma al pesarlo (sujeto a disponibilidad)", aviso:"<b>Sujeto a disponibilidad.</b> El costo se confirma al pesarlo. Se aparta con <b>$1,000</b>."},
     {id:"otraProt", n:"Otra proteína", d:"¿Quieres que preparemos otra proteína para tu cena? Elige cuál y te cotizamos a $150 el kilo.", p:0, cotiza:true, kilos:true, precio:"$150 por kilo", msg:"",
       extra:{label:"Proteína", ops:["Pierna","Pavo","Otro"]}}
   ],
