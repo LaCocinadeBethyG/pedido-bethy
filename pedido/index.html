@@ -333,7 +333,7 @@
     <div class="especial-box" id="especialBox">
       <label class="esp-check"><input type="checkbox" id="quiereEsp"> <span>CENA ESPECIAL <small>(Cotización por kilo)</small></span></label>
       <div id="espCont" hidden>
-        <p class="nota">Lechón, pavipollo u otra proteína. El lechón y otra proteína se cotizan a $150 el kilo; el pavipollo se cotiza según disponibilidad. Incluye las guarniciones de 1 litro. El lechón lleva salsa de habanero (con o sin); el pavipollo y otra proteína llevan un gravy a elegir.</p>
+        <p class="nota">Lechón, pavipollo u otra proteína. El lechón y otra proteína se cotizan a $150 el kilo; el pavipollo se aparta con $1,000 y su costo se confirma al pesarlo. Incluye las guarniciones de 1 litro. El lechón lleva salsa de habanero (con o sin); el pavipollo y otra proteína llevan un gravy a elegir.</p>
         <label class="campo" for="selEsp">Elige tu proteína</label>
         <select id="selEsp" aria-label="Elige tu cena especial" class="sel-plato" data-grupo="especial"></select>
         <div id="especial" class="dd"></div>
@@ -855,11 +855,11 @@ function faltaEn(k){
     if (sl.value && !slotsDe(g).some(x=>x.key.split("|")[0]===sl.value) && (!slotsDe(g).length || gravySel["pre|"+sl.value])){
       if (!gravySel["pre|"+sl.value]) f.push("elegir tu gravy");
       f.push("agregar tu platillo con el botón +");
-    } else if (g==="principales" && $("quiereEsp").checked && !$("selEsp").value) f.push("elegir la proteína de tu cena especial (o quitar la casilla)");
-    else if (g==="principales" && MENU.especial.some(it=>it.kilos && piezas(it)>0 && !radio("kgq-"+it.id))) f.push("decir si sabes cuántos kilos pesa tu cena especial");
-    else if (g==="principales" && MENU.especial.some(it=>it.kilos && piezas(it)>0 && radio("kgq-"+it.id)==="si" && !costoEsp(it.id))) f.push("escribir los kilos y tocar Cotizar");
-    else if (g==="principales" && piezas(byId.otraProt)>0 && sel.otraProt.extra==="Otro" && !val("otroProt")) f.push("escribir qué otra proteína quieres");
-    else if (g==="principales" && gravyFaltaEn("especial")) f.push("elegir el gravy de tu cena especial");
+    } else if ($("quiereEsp").checked && !$("selEsp").value) f.push("elegir la proteína de tu cena especial (o quitar la casilla)");
+    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && !radio("kgq-"+it.id))) f.push("decir si sabes cuántos kilos pesa tu cena especial");
+    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && radio("kgq-"+it.id)==="si" && !costoEsp(it.id))) f.push("escribir los kilos y tocar Cotizar");
+    else if (piezas(byId.otraProt)>0 && sel.otraProt.extra==="Otro" && !val("otroProt")) f.push("escribir qué otra proteína quieres");
+    else if (gravyFaltaEn("especial")) f.push("elegir el gravy de tu cena especial");
     else if (gravyFaltaEn(g)) f.push(g==="principales"?"elegir el gravy de cada cena":"elegir el gravy de cada plato");
     return f;
   }
@@ -888,6 +888,7 @@ function pantalla(n){
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
   if (n===2){
     const c=document.querySelector(`[data-paso="${tipoElegido}"] .cuerpo`), av=c.querySelector(":scope > .aviso-paso");
+    c.insertBefore($("especialBox"), av);
     if (tipoElegido==="individuales") c.querySelector(":scope > .continuar").textContent = volverAPre ? "Continuar" : "Continuar a platillos complementarios y guarniciones extras";
   }
   PASOS.forEach(p=>p.classList.toggle("abierto",p.dataset.paso===activo));
