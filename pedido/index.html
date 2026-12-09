@@ -355,7 +355,7 @@
     <div id="individuales" class="dd"></div>
     <div class="gravy-box" id="gbox-individuales" hidden>
       <h3>Selecciona tu gravy</h3>
-      <p class="nota">Elige un gravy para cada plato.</p>
+      <p class="nota">Elige un solo gravy para tus platos.</p>
       <div id="gravy-individuales"></div>
     </div>
     <div class="dd" id="lleva-individuales"></div>
@@ -688,6 +688,10 @@ $("sugBtns").innerHTML = SUGERIDOS.map(id=>{
 /* ---------- Gravy: uno por cada cena o plato ---------- */
 function slotsDe(g){
   const out=[];
+  if (g==="individuales"){   // un solo gravy por platillo, sin importar cuántos platos
+    MENU[g].forEach(it=>{ const q=piezas(it); if(q) out.push({key:`${it.id}|u|1`, txt:`${it.n}${q>1?` (${q} platos)`:""}`}); });
+    return out;
+  }
   MENU[g].filter(it=>!it.sinGravy).forEach(it=>variantes(it).forEach(v=>{
     for(let n=1;n<=qty(it,v.k);n++) out.push({key:`${it.id}|${v.k}|${n}`, txt:`${it.n}${v.k==="medio"?" (medio)":""}${qty(it,v.k)>1?" #"+n:""}`});
   }));
@@ -792,7 +796,7 @@ function mensaje(pant){
     if (g==="principales"||g==="especial"){ const n=MENU[g].reduce((a,it)=>a+piezas(it),0); if(n) m+=`*Guarniciones incluidas:* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
     if (g==="especial" && gravyTexto("especial").length) m+=`*Gravy:*\n`+gravyTexto("especial").map(x=>"  - "+x).join("\n")+"\n";
     if (g==="principales") m+=`*Gravy (1 por cena):*\n`+gravyTexto("principales").map(x=>"  - "+x).join("\n")+"\n";
-    if (g==="individuales") m+=`*Gravy (1 por plato):*\n`+gravyTexto("individuales").map(x=>"  - "+x).join("\n")+"\n";
+    if (g==="individuales") m+=`*Gravy:*\n`+gravyTexto("individuales").map(x=>"  - "+x).join("\n")+"\n";
   }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && ($("anioNuevo").checked || $("reyes").checked)){
@@ -860,7 +864,7 @@ function faltaEn(k){
     else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && radio("kgq-"+it.id)==="si" && !costoEsp(it.id))) f.push("escribir los kilos y tocar Cotizar");
     else if (piezas(byId.otraProt)>0 && sel.otraProt.extra==="Otro" && !val("otroProt")) f.push("escribir qué otra proteína quieres");
     else if (gravyFaltaEn("especial")) f.push("elegir el gravy de tu cena especial");
-    else if (gravyFaltaEn(g)) f.push(g==="principales"?"elegir el gravy de cada cena":"elegir el gravy de cada plato");
+    else if (gravyFaltaEn(g)) f.push(g==="principales"?"elegir el gravy de cada cena":"elegir el gravy de tus platos");
     return f;
   }
   return [];
