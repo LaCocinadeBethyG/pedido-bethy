@@ -195,6 +195,7 @@
   .gfila span{flex:1 1 0;min-width:0;text-align:center;background:#fff;border:1px solid #b9d3a3;border-radius:8px;padding:6px 3px;font-size:12.5px;font-weight:700;color:var(--tinta);line-height:1.2}
   .fila-reyes{flex-wrap:nowrap!important;gap:6px!important}
   .fila-reyes label{padding:8px 8px!important;font-size:13px!important;white-space:nowrap;gap:5px!important}
+  .fila-reyes.dos label{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2}
   .fila-reyes label:last-child{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2}
   .suma-guar small{display:block;margin-top:4px;font-size:13px}
   .extras-inline{margin-top:14px;border-top:2px dashed var(--linea);padding-top:12px}
@@ -620,10 +621,8 @@
   </section>
 
   <section class="reyes p8" hidden>
-    <h2>¿Quisieras reservar cena para alguna otra fecha?</h2>
-    <fieldset class="pills"><div class="fila fila-reyes">
-      <label><input type="radio" name="otraReserva" value="Sí"> Sí</label>
-      <label><input type="radio" name="otraReserva" value="No"> No</label>
+    <fieldset class="pills"><div class="fila fila-reyes dos">
+      <label><input type="checkbox" name="otraReserva" value="Sí" id="otraFecha2"> <span>Sí, quiero reservar cena para <b>otra fecha</b></span></label>
       <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
     </div></fieldset>
     <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
@@ -658,8 +657,11 @@
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
     <label class="campo" for="proveedor" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</label>
     <input type="text" id="proveedor" placeholder="Ej. florería, renta de mesas, fotografía (opcional)">
-    <label class="campo" for="provTel">Teléfono</label>
-    <input type="tel" id="provTel" inputmode="tel" placeholder="618 000 0000 (opcional)">
+    <fieldset class="pills" style="margin-top:8px"><div class="fila"><label><input type="checkbox" id="provMismo" checked> Mi teléfono es el mismo</label></div></fieldset>
+    <div id="provTelBox" hidden>
+      <label class="campo" for="provTel">Teléfono del negocio</label>
+      <input type="tel" id="provTel" inputmode="tel" placeholder="618 000 0000">
+    </div>
   </section>
   <section class="p8 fin-pie" hidden>
     <input type="checkbox" id="anioNuevo" hidden>
@@ -1308,8 +1310,9 @@ document.addEventListener("change",e=>{
   if (t.id==="fecha") llenarHoras();
   if (t.dataset && t.dataset.chk){ setCant(t.dataset.chk, t.checked?1:0); t.checked = cant[t.dataset.chk]>0; }
   if (t.id==="comprobante") leerComprobante(t.files[0]);
+  if (t.id==="provMismo") $("provTelBox").hidden = t.checked;
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
-  if (t.name==="otraReserva"){ $("otraResNota").hidden = t.value!=="Sí"; $("avisoFin").textContent=""; }
+  if (t.name==="otraReserva"){ $("otraResNota").hidden = !t.checked; $("avisoFin").textContent=""; }
   if (t.id==="espFin") $("espFinDet").hidden = !t.checked;
   if (t.id==="chkOtro") $("ayudaOtroBox").hidden = !t.checked;
   if (t.classList && t.classList.contains("ayuda")) $("ayudaNota").hidden = !ayudaLista().length;
@@ -1356,7 +1359,6 @@ function enviarFinal(){
   if (radio("pago")==="Tarjeta con Mercado Pago" && mpAuto() && !mpPago){ $("avisoFin").textContent="Falta: paga tu anticipo con el botón azul de Mercado Pago."; $("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (!comprobante && !(radio("pago")==="Tarjeta con Mercado Pago" && mpPago)){ $("avisoFin").textContent="Falta: sube tu comprobante de pago."; $("compBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
-  if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
   document.querySelector('.mod-link[data-mod="2"]').textContent = "🍽️ Tu cena (tipo y platillos)";
@@ -1487,7 +1489,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provTel: val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
@@ -1569,6 +1571,7 @@ function restaurar(){
     });
     if ($("otroProtBox")) $("otroProtBox").hidden = !(sel.otraProt && sel.otraProt.extra==="Otro");
     if ($("ayudaOtroBox")) $("ayudaOtroBox").hidden = !$("chkOtro").checked;
+    $("provTelBox").hidden = $("provMismo").checked; $("otraResNota").hidden = !$("otraFecha2").checked;
     $("espFinDet").hidden = !$("espFin").checked;
     { const f=radio("pago");
       if (f){ pagoAcordado=!!d.pagoAcordado && f!=="Tarjeta con Mercado Pago";
