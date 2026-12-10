@@ -203,7 +203,13 @@
   .cotiza-res{margin:8px 0 0;color:var(--rojo-osc);font-size:16px}
   #especial .cant{display:none}
   .esp-check{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--rojo);font-size:17px;cursor:pointer}
-  .esp-check input{width:24px;height:24px;accent-color:var(--rojo);flex:none}
+  .esp-check input{position:absolute;opacity:0;width:1px;height:1px}
+  .esp-caja{width:28px;height:28px;flex:none;border:2px solid #cfcfcf;border-radius:7px;background:#fff;position:relative;transition:all .15s}
+  .esp-caja::after{content:"";position:absolute;left:8px;top:3px;width:8px;height:14px;border:solid #c9c9c9;border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .esp-check input:checked + .esp-caja{background:#2e9e4f;border-color:#2e9e4f}
+  .esp-check input:checked + .esp-caja::after{border-color:#fff}
+  .esp-check input:focus-visible + .esp-caja{outline:3px solid #9fd8b0;outline-offset:2px}
+  .esp-check{position:relative}
   .esp-check small{font-weight:600;color:var(--gris)}
   #espCont{margin-top:10px}
   .lista-opt{display:flex;flex-direction:column;gap:8px;margin-top:8px}
@@ -331,7 +337,7 @@
     <div class="mi-sel" id="mi-principales"></div>
     <div class="suma-guar" id="sumaGuar" hidden></div>
     <div class="especial-box" id="especialBox">
-      <label class="esp-check"><input type="checkbox" id="quiereEsp"> <span>CENA ESPECIAL <small>(Cotización por kilo)</small></span></label>
+      <label class="esp-check"><input type="checkbox" id="quiereEsp"><span class="esp-caja" aria-hidden="true"></span> <span>CENA ESPECIAL <small>(Cotización por kilo, proteínas como lechón, pavipollo u otras especialidades)</small></span></label>
       <div id="espCont" hidden>
         <p class="nota">Lechón, pavipollo u otra proteína. El lechón y otra proteína se cotizan a $150 el kilo; el pavipollo se aparta con $1,000 y su costo se confirma al pesarlo. Incluye las guarniciones de 1 litro. El lechón lleva salsa de habanero (con o sin); el pavipollo y otra proteína llevan un gravy a elegir.</p>
         <label class="campo" for="selEsp">Elige tu proteína</label>
