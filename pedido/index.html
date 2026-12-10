@@ -727,7 +727,7 @@
     <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="pTitulo">
       <button type="button" class="cerrar" id="personaCerrar" aria-label="Cerrar">×</button>
       <h2 id="pTitulo" style="margin:0 0 8px">📞 Hablar con un representante</h2>
-      <p class="nota" style="margin:0 0 6px">Al hacer clic en <b>Llamar ahora</b>, registra tu nombre y teléfono y comenzará una llamada directa con nosotros.</p>
+      <p class="nota" style="margin:0 0 6px">Al hacer clic en <b>Llamar ahora</b>, guardamos lo que llevas de tu pedido, te lo enviamos por WhatsApp a La Cocina de Bethy y comenzará una llamada directa con nosotros.</p>
       <label class="campo" for="pNombre">Tu nombre *</label>
       <input type="text" id="pNombre" autocomplete="name" placeholder="Nombre y apellido">
       <label class="campo" for="pTel">Tu teléfono *</label>
@@ -1537,8 +1537,14 @@ $("pLlamar").addEventListener("click",()=>{
   if(!val("nombre")) $("nombre").value=val("pNombre");
   if(!val("tel")) $("tel").value=val("pTel");
   $("pOcupado").hidden=false;
-  registrar({tipo:"llamada", nombre:val("pNombre"), telefono:val("pTel"), estado:"Pidió hablar con un representante", pedido:(FOLIO!=="—"?folio():"")});
-  window.location.href="tel:+"+TEL_ATENCION;
+  guardar();
+  const resumen = hayPedido() ? mensaje(true) : "";
+  registrar({tipo:"llamada", nombre:val("pNombre"), telefono:val("pTel"), estado:"Pidió hablar con un representante", pedido:(FOLIO!=="—"?folio():""), notas: resumen.replace(/\*/g,"")});
+  if (resumen){
+    const t=`Hola Bethy, soy *${val("pNombre")}* (tel. ${val("pTel")}). Quiero hablar con un representante sobre mi pedido. Esto es lo que llevo:\n\n${resumen}`;
+    window.open(`https://wa.me/${TEL_ATENCION}?text=${encodeURIComponent(t)}`,"_blank");
+  }
+  setTimeout(()=>{ window.location.href="tel:+"+TEL_ATENCION; }, resumen ? 700 : 0);
 });
 $("pAvisar").addEventListener("click",()=>{
   const t=`Hola, soy *${val("pNombre")}* (tel. ${val("pTel")}). Intenté llamarles para hacer mi pedido de La NUEVA cocina de Bethy y no me pudieron contestar. ¿Me pueden regresar la llamada? Gracias.`;
