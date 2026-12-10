@@ -314,6 +314,9 @@
   .portada .portada-txt{padding:0!important;background:transparent!important}
   .portada .sub{border:1px solid var(--linea)}
   .portada .aviso-paso{color:var(--rojo)}
+  .pills.vertical .fila{flex-direction:column;align-items:stretch}
+  .pills.vertical .fila label{width:100%}
+  .gracias{margin-top:12px;font-weight:800;color:#16803f}
 </style>
 </head>
 <body>
@@ -335,6 +338,7 @@
   <!-- ================= PANTALLA 0: PORTADA ================= -->
   <section class="portada p0">
     <div class="portada-txt">
+      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de este nuevo pedido; no puede ser la misma fecha.</div>
       <div class="dos-col">
         <div class="sub">
           <h3>Tus datos</h3>
@@ -376,11 +380,7 @@
       <input type="text" id="recibe" placeholder="Nombre y apellido">
     </div>
   </div>
-  <div class="sub">
-    <h3>Comentarios, observaciones o alergias</h3>
-    <p class="nota">Cuéntanos si alguien tiene alergias o si hay instrucciones especiales.</p>
-    <textarea id="obs" placeholder="Escribe aquí…"></textarea>
-  </div>
+  
   </div>
   <div class="notas-entrega">
     <div class="incluye"><b>Entrega:</b> todos los pedidos se recogen en La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango.</div>
@@ -540,9 +540,9 @@
     </div>
   </section>
 
-  <section class="oculto" id="secAyuda" hidden>
+  <section class="p8" id="secAyuda" hidden>
     <h2>¿Necesitas ayuda con algo más?</h2>
-    <fieldset class="pills"><legend>Marca lo que necesites</legend><div class="fila">
+    <fieldset class="pills vertical"><legend>Marca lo que necesites</legend><div class="fila">
       <label><input type="checkbox" class="ayuda" value="Envoltura de regalos"> Envoltura de regalos</label>
       <label><input type="checkbox" class="ayuda" value="Florería"> Florería</label>
       <label><input type="checkbox" class="ayuda" value="Decoración"> Decoración</label>
@@ -553,15 +553,26 @@
       <label class="campo" for="ayudaOtro">¿Qué necesitas?</label>
       <input type="text" id="ayudaOtro" placeholder="Escribe lo que necesitas">
     </div>
-    <p class="nota" id="ayudaNota" style="margin-top:10px;color:var(--verde);font-weight:700" hidden>Sin compromiso, veré a quién puedo recomendarte.</p>
+    <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700">Sin compromiso, veré a quién puedo recomendarte.</p>
   </section>
-  <section class="reyes p2" hidden>
-    <h2>✨ Conoce nuestro menú de Año Nuevo y Rosca de Reyes</h2>
-    <p class="nota">Marca lo que te interesa y te contactamos con las opciones.</p>
-    <fieldset class="pills interes"><div class="fila">
-      <label><input type="checkbox" id="anioNuevo"> <span>Me gustaría preguntar por <b>LA CENA DE AÑO NUEVO</b></span></label>
-      <label><input type="checkbox" id="reyes"> <span>Me gustaría preguntar por la <b>ROSCA DE REYES</b></span></label>
+  <section class="reyes p8" hidden>
+    <h2>¿Quisieras reservar cena para alguna otra fecha?</h2>
+    <fieldset class="pills"><div class="fila">
+      <label><input type="radio" name="otraReserva" value="Sí"> Sí</label>
+      <label><input type="radio" name="otraReserva" value="No"> No</label>
     </div></fieldset>
+    <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
+    <fieldset class="pills vertical" style="margin-top:12px"><div class="fila">
+      <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
+    </div></fieldset>
+    <div class="obs-fin">
+    <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
+    <p class="nota">Cuéntanos si alguien tiene alergias o si hay instrucciones especiales.</p>
+    <textarea id="obs" placeholder="Escribe aquí…"></textarea>
+  </div>
+    <input type="checkbox" id="anioNuevo" hidden>
+    <p class="aviso-paso" id="avisoFin"></p>
+    <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba.</p>
   </section>
 
   <footer>
@@ -852,7 +863,7 @@ function faltaContacto(){
   const f=[]; if(!val("nombre")) f.push("nombre"); if(!val("tel")) f.push("teléfono"); return f;
 }
 function faltaEntrega(){
-  const f=[]; if(!diaTexto()) f.push("día de entrega"); if(!val("hora")) f.push("hora"); if(!recibe()) f.push("quién recoge"); return f;
+  const f=[]; if(!diaTexto()) f.push("día de entrega"); else if (fechasUsadas.includes(diaTexto())) f.push("una fecha distinta a la de tu otro pedido"); if(!val("hora")) f.push("hora"); if(!recibe()) f.push("quién recoge"); return f;
 }
 function faltaDatos(){ return [...faltaContacto(), ...faltaEntrega()]; }
 function faltaTodo(){
@@ -875,11 +886,8 @@ function mensaje(pant){
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
-  if (!pant && ($("anioNuevo").checked || $("reyes").checked)){
-    m+=`\n🔔 *ME GUSTARÍA PREGUNTAR POR:*\n`;
-    if ($("anioNuevo").checked) m+=`🎆 *LA CENA DE AÑO NUEVO*\n`;
-    if ($("reyes").checked) m+=`👑 *LA ROSCA DE REYES*\n`;
-  }
+  if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
+  if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te mando otro pedido.\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
@@ -960,11 +968,11 @@ function pantalla(n){
   const vis=(sel,cond)=>document.querySelectorAll(sel).forEach(e=>e.hidden=!cond(e));
   vis(".p0",()=>n===0); vis(".pe",()=>n===1);
   vis(".pa",e=>n===2 && (!e.classList.contains("tipo") || e.dataset.paso===tipoElegido));
-  vis(".pp",()=>n===3); vis(".pr",()=>n===4); vis(".px",()=>n===5); vis(".pi",()=>n===6); vis(".p2",()=>n===7);
+  vis(".pp",()=>n===3); vis(".pr",()=>n===4); vis(".px",()=>n===5); vis(".pi",()=>n===6); vis(".p2",()=>n===7); vis(".p8",()=>n===8);
   $("cabecera").hidden = false;
   $("navAtras").hidden = n===0;
   document.querySelector(".barra").hidden = n<=1; document.body.classList.toggle("sin-barra", n<=1);
-  $("banner").textContent = n===0 ? "Tus datos y día para recoger" : n===1 ? "Elige tu tipo de cena" : n===7 ? "Revisa tu pedido" : n===6 ? "Ya casi terminamos" : n===5 ? "Complementos y guarniciones extras" : n===3 ? "Postres y repostería fina" : "Selecciona tu cena navideña";
+  $("banner").textContent = n===0 ? "Tus datos y día para recoger" : n===1 ? "Elige tu tipo de cena" : n===8 ? "Finalizar" : n===7 ? "Revisa tu pedido" : n===6 ? "Ya casi terminamos" : n===5 ? "Complementos y guarniciones extras" : n===3 ? "Postres y repostería fina" : "Selecciona tu cena navideña";
   $("regresarPlatillo").textContent = "← Regresar a complementarios y extras";
   $("extVolver").textContent = tipoElegido==="cenas" ? "← Regresar a tu cena familiar" : "← Regresar a tu porción individual";
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
@@ -1015,6 +1023,7 @@ $("navAtras").addEventListener("click",()=>{
   else if (n===3) pantalla(5);
   else if (n===6) pantalla(3);
   else if (n===7) pantalla(preguntadoInd && !hayInd() ? 6 : 3);
+  else if (n===8) pantalla(7);
 });
 $("navAdelante").addEventListener("click",()=>{
   const n=pantallaActual;
@@ -1086,6 +1095,7 @@ function actualizar(){
   $("ayudaNota").hidden = !ayudaLista().length;
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
+  const et=$("enviar").lastChild; if (et && et.nodeType===3) et.textContent = pantallaActual===8 ? " Recibir confirmación de orden" : " Finalizar";
   if (!f.length) $("aviso").textContent="";
 }
 
@@ -1124,6 +1134,7 @@ document.addEventListener("change",e=>{
   if (t.id==="fecha") llenarHoras();
   if (t.dataset && t.dataset.chk){ setCant(t.dataset.chk, t.checked?1:0); t.checked = cant[t.dataset.chk]>0; }
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
+  if (t.name==="otraReserva"){ $("otraResNota").hidden = t.value!=="Sí"; $("avisoFin").textContent=""; }
   if (t.id==="chkOtro") $("ayudaOtroBox").hidden = !t.checked;
   if (t.name==="pago"){
     $("pagoTrans").hidden = t.value!=="Transferencia o depósito";
@@ -1145,9 +1156,35 @@ $("enviar").addEventListener("click",()=>{
     else if (gravyFaltaEn("individuales")) abrir("individuales");
     return;
   }
+  if (pantallaActual!==8){ $("aviso").textContent=""; pantalla(8); return; }
+  if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
+  $("avisoFin").textContent="";
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
-  borrarGuardado();
+  if (radio("otraReserva")==="Sí") nuevoPedido();
+  else { borrarGuardado(); $("graciasFin").hidden=false; }
 });
+var fechasUsadas=[];
+function nuevoPedido(){
+  fechasUsadas.push(diaTexto());
+  Object.keys(cant).forEach(k=>{ if(cant[k]){ cant[k]=0; const o=$("c-"+k); if(o){ o.textContent=0; const r=o.closest(".opt"); if(r) r.classList.remove("on"); } } });
+  document.querySelectorAll(".item.on").forEach(e=>e.classList.remove("on"));
+  document.querySelectorAll(".opciones.visible").forEach(e=>e.classList.remove("visible"));
+  for (const k in gravySel) delete gravySel[k];
+  for (const k in KGCOT) delete KGCOT[k];
+  document.querySelectorAll(".sel-plato").forEach(sl=>{ sl.value=""; sl.dispatchEvent(new Event("change")); });
+  ["quiereFam","quiereEsp","reyes"].forEach(id=>$(id).checked=false);
+  $("famCont").hidden=true; $("espCont").hidden=true;
+  document.querySelectorAll('input[name="otraReserva"], input[name^="kgq-"]').forEach(e=>e.checked=false);
+  document.querySelectorAll(".ayuda").forEach(e=>e.checked=false); $("ayudaOtroBox").hidden=true;
+  $("dia").value=""; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden=true;
+  marcarFechasUsadas(); llenarHoras();
+  FOLIO="—"; crearFolio(); preguntadoInd=false; volverAPre=false;
+  $("notaSegundo").hidden=false;
+  pintarGravy(); actualizar(); pantalla(0);
+}
+function marcarFechasUsadas(){
+  [...$("dia").options].forEach(o=>{ if (o.value && o.value!=="otro") o.disabled = fechasUsadas.includes(o.textContent); });
+}
 
 /* ---------- Hablar con una persona: llamada directa al 8511 ---------- */
 const TEL_ATENCION = "526181708511";
@@ -1192,7 +1229,7 @@ function guardar(){
       else if (e.type==="checkbox"){ if(e.id) campos["c:"+e.id]=e.checked; else if(e.classList.contains("ayuda")) campos["a:"+e.value]=e.checked; }
       else if (e.id && e.type!=="file") campos["v:"+e.id]=e.value;
     });
-    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd}));
+    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), fechasUsadas, campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd}));
   }catch(_){}
 }
 function borrarGuardado(){ enviado=true; try{ localStorage.removeItem(LS_KEY); }catch(_){} }
@@ -1212,6 +1249,7 @@ function restaurar(){
     Object.assign(gravySel, d.gravySel||{}); Object.assign(KGCOT, d.KGCOT||{});
     for (const [id,o] of Object.entries(d.sel||{})) if (sel[id]) Object.assign(sel[id], o);
     if (d.FOLIO) FOLIO=d.FOLIO;
+    if (d.fechasUsadas && d.fechasUsadas.length){ fechasUsadas=d.fechasUsadas; marcarFechasUsadas(); $("notaSegundo").hidden=false; }
     contactoListo=!!d.contactoListo; preguntadoInd=!!d.preguntadoInd; if (d.tipoElegido) tipoElegido=d.tipoElegido;
     $("famCont").hidden=!$("quiereFam").checked; $("espCont").hidden=!$("quiereEsp").checked;
     $("otraFecha").hidden = val("dia")!=="otro"; $("recibeBox").hidden = $("mismo").checked;
