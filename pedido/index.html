@@ -305,6 +305,8 @@
   .continuar{background:var(--wa)!important}
   .hoja .llamar{background:var(--wa)}
   .btn-otra{border-color:var(--wa);color:#16803f}
+  [data-paso="cenas"] .cuerpo > .otra-q{margin-top:16px}
+  [data-paso="cenas"] .cuerpo > #especialBox{margin-top:12px}
   .cab{flex-wrap:wrap}
   .cab-nav{display:flex;gap:8px;width:100%;justify-content:space-between;margin-top:6px}
   .cab-nav button{flex:1;max-width:200px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:10px;padding:7px 10px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
@@ -955,7 +957,7 @@ PASOS.forEach(p=>{
     const q=document.createElement("div"); q.className="otra-q";
     q.innerHTML=`<button type="button" class="btn-otra" id="otraCena">＋ Deseo añadir otra cena</button>`; q.id="otraCenaBox"; q.hidden=true;
     const esp=cuerpo.querySelector("#especialBox"), suma=cuerpo.querySelector("#sumaGuar");
-    cuerpo.append(q,esp,suma,av,btn);
+    cuerpo.append(suma,av,btn,q,esp);
   } else cuerpo.append(av,btn);
   const res=document.createElement("div"); res.className="resumen";
   p.append(cuerpo,res);
@@ -1018,7 +1020,8 @@ function pantalla(n){
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
   if (n===2){
     const c=document.querySelector(`[data-paso="${tipoElegido}"] .cuerpo`), av=c.querySelector(":scope > .aviso-paso");
-    c.insertBefore($("especialBox"), av); c.insertBefore($("sumaGuar"), av);
+    if (tipoElegido==="cenas"){ c.insertBefore($("sumaGuar"), av); c.appendChild($("especialBox")); }
+    else { c.insertBefore($("especialBox"), av); c.insertBefore($("sumaGuar"), av); }
     if (tipoElegido==="individuales") c.querySelector(":scope > .continuar").textContent = volverAPre ? "Continuar" : "Continuar a platillos complementarios y guarniciones extras";
   }
   PASOS.forEach(p=>p.classList.toggle("abierto",p.dataset.paso===activo));
