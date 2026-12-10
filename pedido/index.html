@@ -27,6 +27,7 @@
   header.cab{position:sticky}
   .rep-top{flex:none;margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:6px;max-width:132px;background:#fff;color:#0f4a2b;border:0;border-radius:10px;padding:6px 8px;font:inherit;font-size:11.5px;font-weight:800;line-height:1.15;text-align:left;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
   .rep-top .tel-ico{font-size:18px}
+  .cab .folio{border-radius:10px;line-height:1.3;padding:2px 8px}
   .barra-tipo{display:none!important}
   .cab .banner{margin:0;color:#f3e6c6;font-weight:800;font-size:16px;line-height:1.2}
   .cab .folio{display:inline-block;margin-top:3px;font-size:12px;color:#e3c27a;border:1px solid #8a7440;border-radius:99px;padding:1px 9px}
@@ -582,9 +583,9 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <p class="anticipo" id="montoAnticipo"></p>
     <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
-    <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido. A continuación, las opciones para pagar tu anticipo del 50%.</p>
+    <p class="anticipo" id="montoAnticipo"></p>
+    <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido.</p>
     <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
@@ -603,10 +604,10 @@
       <p class="nota" style="margin-top:8px">Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
     </div>
     <div id="pagoMP" class="panel">
+      <p class="nota" id="mpNota" style="margin:0 0 8px"></p>
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
-      <p class="nota" id="mpNota" style="margin-top:8px">Al recibir tu pedido te enviamos por WhatsApp el enlace de Mercado Pago para pagar tu anticipo con tarjeta de débito o crédito.</p>
-      <p class="nota guarda-comp">💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
+      <p class="nota guarda-comp" id="guardaComp" hidden>💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
     </div>
     <div id="pagoAcuerdo" class="panel" hidden>
       <p class="nota" style="font-size:16px">🏦 Esta opción requiere que salgas del formulario, hagas tu pago en tu banco y regreses a subir el comprobante. <b>¿Estás de acuerdo?</b></p>
@@ -1348,7 +1349,7 @@ document.addEventListener("change",e=>{
     $("pagoMP").hidden = fuera;
     $("avisoFin").textContent="";
     pintarMP();
-    if (!fuera) $("compBox").hidden = mpAuto();
+    if (!fuera) $("compBox").hidden = !mpFallo;
   }
   actualizar();
 });
@@ -1407,11 +1408,13 @@ function mpAuto(){ return !mpFallo && /^https?:$/.test(location.protocol) && /(l
 function pintarMP(){
   const b=$("mpBtn"), n=$("mpNota"); if(!b||!n) return;
   const a=fmt(anticipo());
-  if (mpPago){ b.hidden=true; n.innerHTML=""; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
+  if (mpPago){ b.hidden=true; n.innerHTML=""; $("guardaComp").hidden=true; $("compBox").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ Pago aprobado por Mercado Pago: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}). Ya puedes enviar tu pedido.`; return; }
   b.hidden=false;
-  if (mpAuto()){ b.removeAttribute("target"); b.href="#"; n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón, paga con tarjeta de débito o crédito y Mercado Pago te regresa aquí con tu pago confirmado.`; }
-  else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón, paga con tarjeta de débito o crédito y después sube aquí tu comprobante.`; }
+  n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón para pagar con tarjeta de débito o crédito.`;
+  if (mpAuto()){ b.removeAttribute("target"); b.href="#"; }
+  else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; }
+  $("guardaComp").hidden = !mpFallo; $("compBox").hidden = !mpFallo;
 }
 $("mpBtn").addEventListener("click",async e=>{
   if (!mpAuto()) return;
@@ -1604,7 +1607,7 @@ function restaurar(){
         $("pagoAcuerdo").hidden = f==="Tarjeta con Mercado Pago" || pagoAcordado;
         $("pagoTrans").hidden = !(pagoAcordado && f==="Transferencia o depósito");
         $("pagoDimo").hidden = !(pagoAcordado && f==="DiMo");
-        $("compBox").hidden = !(pagoAcordado || (f==="Tarjeta con Mercado Pago" && !mpAuto()));
+        $("compBox").hidden = !(pagoAcordado || (f==="Tarjeta con Mercado Pago" && mpFallo));
         pintarMP(); } }
     if (d.mpPago) mpPago=d.mpPago; mpFallo=!!d.mpFallo;
     pintarGravy();
