@@ -317,6 +317,8 @@
   .pills.vertical .fila{flex-direction:column;align-items:stretch}
   .pills.vertical .fila label{width:100%}
   .gracias{margin-top:12px;font-weight:800;color:#16803f}
+  .conf-texto{max-height:52vh;overflow:auto;white-space:pre-wrap;font-size:14px}
+  #confirmaModal .hoja{max-width:560px;width:calc(100% - 24px)}
 </style>
 </head>
 <body>
@@ -570,6 +572,7 @@
     <p class="nota">Cuéntanos si alguien tiene alergias o si hay instrucciones especiales.</p>
     <textarea id="obs" placeholder="Escribe aquí…"></textarea>
   </div>
+    <div class="aviso-item" style="margin-top:16px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito del 100% o del 50%. <b>Sin depósito no hay reservación.</b></div>
     <input type="checkbox" id="anioNuevo" hidden>
     <p class="aviso-paso" id="avisoFin"></p>
     <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba.</p>
@@ -582,6 +585,15 @@
 </main>
 
 
+<div class="persona-fondo aviso24" id="confirmaModal" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tConf">
+    <h2 id="tConf">Tu pedido completo</h2>
+    <p class="nota" style="margin:0 0 8px">Revisa que todo esté bien. Al tocar "Pedido confirmado, OK" se abre WhatsApp para mandárselo a Bethy.</p>
+    <div class="resumen-final conf-texto" id="confirmaTexto"></div>
+    <button type="button" class="continuar" id="confirmaOk">Pedido confirmado, OK</button>
+    <button type="button" class="btn-otra" id="confirmaVolver" style="margin-top:10px">Modificar algo</button>
+  </div>
+</div>
 <div class="persona-fondo aviso24" id="aviso24" hidden>
   <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="t24">
     <h2 id="t24">🎄 ¡Que esta Navidad tu única preocupación sea disfrutar! ✨</h2>
@@ -1160,6 +1172,12 @@ $("enviar").addEventListener("click",()=>{
   if (pantallaActual!==8){ $("aviso").textContent=""; pantalla(8); return; }
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
+  $("confirmaTexto").innerHTML = esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
+  $("confirmaModal").hidden=false;
+});
+$("confirmaVolver").addEventListener("click",()=>{ $("confirmaModal").hidden=true; });
+$("confirmaOk").addEventListener("click",()=>{
+  $("confirmaModal").hidden=true;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
   if (radio("otraReserva")==="Sí") nuevoPedido();
   else { borrarGuardado(); $("graciasFin").hidden=false; }
