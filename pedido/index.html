@@ -322,6 +322,9 @@
   .gracias{margin-top:12px;font-weight:800;color:#16803f}
   .conf-texto{max-height:52vh;overflow:auto;white-space:pre-wrap;font-size:14px}
   #confirmaModal .hoja{max-width:560px;width:calc(100% - 24px)}
+  #confirmaOk{background:var(--rojo)!important;color:#fff}
+  #confirmaVolver{background:var(--wa);border-color:var(--wa);color:#fff}
+  .mod-link{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eadfd3;padding:12px 4px;font:inherit;font-size:16px;color:#0b6bcb;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -615,6 +618,14 @@
     <div class="resumen-final conf-texto" id="confirmaTexto"></div>
     <button type="button" class="continuar" id="confirmaOk">Pedido confirmado, OK</button>
     <button type="button" class="btn-otra" id="confirmaVolver" style="margin-top:10px">Modificar algo</button>
+    <div id="modifLinks" hidden>
+      <p class="nota" style="margin:12px 0 6px;font-weight:700">¿Qué quieres modificar?</p>
+      <button type="button" class="mod-link" data-mod="0">👤 Tus datos, día y hora para recoger</button>
+      <button type="button" class="mod-link" data-mod="2">🍽️ Tu cena</button>
+      <button type="button" class="mod-link" data-mod="5">🥗 Complementos y guarniciones extras</button>
+      <button type="button" class="mod-link" data-mod="3">🍰 Postres</button>
+      <button type="button" class="mod-link" data-mod="8">💳 Forma de pago, comentarios u otras opciones</button>
+    </div>
   </div>
 </div>
 <div class="persona-fondo aviso24" id="aviso24" hidden>
@@ -1220,9 +1231,14 @@ $("enviar").addEventListener("click",()=>{
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
-  $("confirmaModal").hidden=false;
+  document.querySelector('.mod-link[data-mod="2"]').textContent = tipoElegido==="individuales" ? "🍽️ Tu porción individual" : "🍽️ Tu cena";
+  $("modifLinks").hidden=true; $("confirmaModal").hidden=false;
 });
-$("confirmaVolver").addEventListener("click",()=>{ $("confirmaModal").hidden=true; });
+$("confirmaVolver").addEventListener("click",()=>{ $("modifLinks").hidden=false; $("modifLinks").scrollIntoView({behavior:"smooth",block:"nearest"}); });
+document.querySelectorAll(".mod-link").forEach(b=>b.addEventListener("click",()=>{
+  $("confirmaModal").hidden=true; $("modifLinks").hidden=true;
+  const n=+b.dataset.mod; if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
+}));
 $("confirmaOk").addEventListener("click",()=>{
   $("confirmaModal").hidden=true;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
