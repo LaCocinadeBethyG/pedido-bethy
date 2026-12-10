@@ -551,9 +551,9 @@
     </div></fieldset>
     <div id="ayudaOtroBox" hidden>
       <label class="campo" for="ayudaOtro">¿Qué necesitas?</label>
-      <input type="text" id="ayudaOtro" placeholder="Escribe lo que necesitas">
+      <input type="text" id="ayudaOtro" placeholder="Escribe aquí lo que necesitas">
     </div>
-    <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700">Sin compromiso, veré a quién puedo recomendarte.</p>
+    <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
   </section>
   <section class="reyes p8" hidden>
     <h2>¿Quisieras reservar cena para alguna otra fecha?</h2>
@@ -1136,6 +1136,7 @@ document.addEventListener("change",e=>{
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
   if (t.name==="otraReserva"){ $("otraResNota").hidden = t.value!=="Sí"; $("avisoFin").textContent=""; }
   if (t.id==="chkOtro") $("ayudaOtroBox").hidden = !t.checked;
+  if (t.classList && t.classList.contains("ayuda")) $("ayudaNota").hidden = !ayudaLista().length;
   if (t.name==="pago"){
     $("pagoTrans").hidden = t.value!=="Transferencia o depósito";
     $("pagoDimo").hidden = t.value!=="DiMo";
