@@ -658,7 +658,7 @@
   </section>
 
   <section class="p8" id="secAyuda" hidden>
-    <h2>¿Te gustaría ayudar donando ropa o algún artículo a quien más lo necesita?</h2>
+    <h2>¿Te gustaría ayudar donando algún artículo nuevo o usado a quien más lo necesita?</h2>
     <fieldset class="pills" style="margin-bottom:16px"><div class="fila"><label class="donacion"><input type="checkbox" id="donacion"> <span>🎁 Sí, me gustaría donar</span></label></div></fieldset>
     <h2>¿Necesitas ayuda con algo más?</h2>
     <fieldset class="pills vertical"><legend>Marca lo que necesites</legend><div class="fila">
@@ -1073,7 +1073,7 @@ function mensaje(pant){
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
   if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
-  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría ayudar donando ropa o algún artículo a quien más lo necesita.*\n`;
+  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría ayudar donando algún artículo nuevo o usado a quien más lo necesita.*\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
