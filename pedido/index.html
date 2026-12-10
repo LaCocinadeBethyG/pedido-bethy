@@ -333,6 +333,7 @@
   .opc-chk input:checked + .chk{background:var(--wa);border-color:var(--wa)}
   .opc-chk input:checked + .chk::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
   .elige-tit small{font-size:14px;font-weight:600;color:var(--gris)}
+  .ant-nota{display:block;font-size:14px;font-weight:400;color:var(--gris);margin-top:2px}
   .guarda-comp{margin-top:8px;background:#f4f7ff;border-radius:8px;padding:8px 10px;color:#2a3d66}
   #secAyuda .pills.vertical .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #secAyuda .pills.vertical label{margin:0}
@@ -1285,7 +1286,7 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${notaPavi()}${cotizaSinPavi()?" + 50% de lo que está por cotizar":""}` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}` : ""; }
   guardarPronto();
   pintarSuma();
   $("folio").textContent=folio();
