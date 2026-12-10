@@ -1534,7 +1534,7 @@ $("entrar").addEventListener("click",()=>{
 document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>abrir(b.dataset.ir)));
 pintarGravy();
 /* ---------- Memoria local: el avance se guarda en el teléfono del cliente ---------- */
-const LS_KEY="pedidoBethy_v1";
+const LS_KEY="pedidoBethy_v2";
 let restaurando=false, tGuardar=null, enviado=false;
 document.addEventListener("visibilitychange",()=>{ if(document.hidden && !restaurando && !enviado) guardar(); });
 function guardarPronto(){ if(restaurando||enviado) return; clearTimeout(tGuardar); tGuardar=setTimeout(guardar,250); }
