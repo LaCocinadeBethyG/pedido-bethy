@@ -468,7 +468,7 @@
   <section class="paso pa tipo" data-paso="individuales">
     <h2>Porción individual</h2>
     <label class="campo" for="selInd" style="margin-top:0">Elige tu platillo</label>
-    <div class="suma-guar guar-ind"><b class="gi">Guarniciones incluidas en tu pedido · 1 L de cada una</b><div class="gfila"><span>Puré de papa</span><span>Coditos al pesto</span><span>Ensalada de col</span></div></div>
+    <div class="suma-guar guar-ind"><b class="gi">Guarniciones incluidas, servidas en cada plato</b><div class="gfila"><span>Puré de papa</span><span>Coditos al pesto</span><span>Ensalada de col</span></div><small style="display:block;margin-top:6px">Si pides varios platos, también te las podemos mandar por separado.</small></div>
     <select id="selInd" class="sel-plato" data-grupo="individuales"></select>
     <div id="individuales" class="dd"></div>
     <div class="gravy-box" id="gbox-individuales" hidden>
@@ -961,7 +961,7 @@ function mensaje(pant){
     if (g==="individuales") m+=`*Gravy:*\n`+gravyTexto("individuales").map(x=>"  - "+x).join("\n")+"\n";
   }
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
-    if (!n && MENU.individuales.some(it=>piezas(it)>0)) m+=`\n*Guarniciones incluidas:* 1 L de puré de papa, 1 L de coditos al pesto y 1 L de ensalada de col\n`;
+    if (!n && MENU.individuales.some(it=>piezas(it)>0)) m+=`\n*Guarniciones incluidas:* puré de papa, coditos al pesto y ensalada de col, servidas en cada plato\n`;
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
