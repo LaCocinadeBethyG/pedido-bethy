@@ -584,6 +584,12 @@
     <fieldset class="pills vertical" style="margin-top:12px"><div class="fila">
       <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
     </div></fieldset>
+    <div id="espFinBox" style="margin-top:12px">
+      <p class="nota" style="margin:0 0 6px">En caso de que te lo hayas perdido, también puedes reservar una <b>cena especial</b>: lechón, pavipollo u otras proteínas, con cotización por kilo.</p>
+      <fieldset class="pills vertical"><div class="fila">
+        <label><input type="checkbox" id="espFin"> <span>Quiero reservar una <b>cena especial</b></span></label>
+      </div></fieldset>
+    </div>
     <div class="obs-fin">
     <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
     <p class="nota">Cuéntanos si alguien tiene alergias o si hay instrucciones especiales.</p>
@@ -928,6 +934,7 @@ function mensaje(pant){
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
+  if (!pant && $("espFin").checked && !$("espFinBox").hidden) m+=`\n🍖 *Quiero reservar una cena especial* (lechón, pavipollo u otra proteína). Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
   if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
@@ -1020,8 +1027,8 @@ function pantalla(n){
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
   if (n===2){
     const c=document.querySelector(`[data-paso="${tipoElegido}"] .cuerpo`), av=c.querySelector(":scope > .aviso-paso");
-    if (tipoElegido==="cenas"){ c.insertBefore($("sumaGuar"), av); c.appendChild($("especialBox")); }
-    else { c.insertBefore($("especialBox"), av); c.insertBefore($("sumaGuar"), av); }
+    if (tipoElegido==="cenas"){ c.insertBefore($("sumaGuar"), av); c.appendChild($("especialBox")); $("especialBox").hidden=false; }
+    else { c.insertBefore($("sumaGuar"), av); $("especialBox").hidden=true; }
     if (tipoElegido==="individuales") c.querySelector(":scope > .continuar").textContent = volverAPre ? "Continuar" : "Continuar a platillos complementarios y guarniciones extras";
   }
   PASOS.forEach(p=>p.classList.toggle("abierto",p.dataset.paso===activo));
@@ -1126,6 +1133,7 @@ function pintarSuma(){
   $("mi-extras").innerHTML = le.length ? "<b>Tus guarniciones y extras</b>"+esc(le.join("\n")) : "";
 }
 function actualizar(){
+  { const b=$("espFinBox"); if(b) b.hidden = MENU.especial.some(it=>piezas(it)>0); }
   { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(Math.round(total()/2))}${hayLechon()?" + 50% de lo que está por cotizar":""}` : ""; }
   guardarPronto();
   pintarSuma();
@@ -1258,7 +1266,7 @@ function nuevoPedido(){
   for (const k in gravySel) delete gravySel[k];
   for (const k in KGCOT) delete KGCOT[k];
   document.querySelectorAll(".sel-plato").forEach(sl=>{ sl.value=""; sl.dispatchEvent(new Event("change")); });
-  ["quiereFam","quiereEsp","reyes"].forEach(id=>$(id).checked=false);
+  ["quiereFam","quiereEsp","reyes","espFin"].forEach(id=>$(id).checked=false);
   $("famCont").hidden=true; $("espCont").hidden=true;
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
   ["pagoTrans","pagoDimo","pagoMP","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
@@ -1288,7 +1296,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), pagoHecho:radio("pago")!=="Tarjeta con Mercado Pago" && !!comprobante, comprobante:radio("pago")!=="Tarjeta con Mercado Pago" ? comprobante : null};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin:$("espFin").checked && !$("espFinBox").hidden, pagoHecho:radio("pago")!=="Tarjeta con Mercado Pago" && !!comprobante, comprobante:radio("pago")!=="Tarjeta con Mercado Pago" ? comprobante : null};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
