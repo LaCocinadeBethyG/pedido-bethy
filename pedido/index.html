@@ -348,6 +348,8 @@
   .opc-q[open]{border-color:var(--wa)}
   .sum-sub{display:block;font-weight:400;color:var(--gris);font-size:14px;margin-top:2px}
   .opc-cuerpo{padding:0 14px 14px}
+  .conf-botones{display:flex;gap:10px;margin-top:14px}
+  .conf-botones button{flex:1 1 0;margin:0!important;min-width:0;padding:12px 8px;line-height:1.2}
   .rosca-msg{background:#fff6dc;border:1px solid #e3c27a;border-radius:10px;padding:10px 12px;color:#6b4a12;font-weight:700;margin:10px 0}
   .mapa-box iframe{width:100%;height:190px;border:0;border-radius:10px;display:block}
   .mapa-liga{color:#0b6bcb;text-decoration:underline}
@@ -734,8 +736,10 @@
     <div class="mapa-box">
       <p class="nota" style="margin:10px 0 6px"><b>📍 Recoges en:</b> <a class="mapa-liga" href="https://www.google.com/maps/search/?api=1&query=Cerro%20del%20Consuelo%20104%2C%20Lomas%20del%20Parque%2C%20Durango%2C%20Dgo." target="_blank" rel="noopener">La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango</a></p>
     </div>
-    <button type="button" class="continuar" id="confirmaOk">Pedido confirmado, OK</button>
-    <button type="button" class="btn-otra" id="confirmaVolver" style="margin-top:10px">Modificar algo</button>
+    <div class="conf-botones">
+      <button type="button" class="continuar" id="confirmaOk">Pedido confirmado, OK</button>
+      <button type="button" class="btn-otra" id="confirmaVolver">Modificar algo</button>
+    </div>
     <div id="modifLinks" hidden>
       <p class="nota" style="margin:12px 0 6px;font-weight:700">¿Qué quieres modificar?</p>
       <button type="button" class="mod-link" data-mod="0">👤 Tus datos, día y hora para recoger</button>
