@@ -285,6 +285,31 @@
   @media(min-width:768px){ .dos-col{grid-template-columns:1fr 1fr;align-items:start} }
   .notas-entrega{margin:0 0 14px}
   .oculto{display:none!important}
+  .tot-arriba{margin-left:auto;align-self:center;color:#fff;font-weight:800;font-size:17px;white-space:nowrap}
+  .tot-arriba:empty{display:none}
+  .barra .dentro{justify-content:flex-start}
+  .barra #avanzar{min-width:150px;justify-content:center}
+  .barra.centro .dentro{justify-content:center}
+  .barra[hidden]{display:none}
+  body{padding-bottom:110px}
+  [data-paso] .cuerpo > .continuar, #entrar{display:none!important}
+  .familia-box > .esp-check, #especialBox > .esp-check{display:none}
+  .familia-box,#especialBox{border:0;padding:0;background:none;margin-top:0}
+  .gravy-box{display:none!important}
+  .gv-in:empty{display:none}
+  .gv-mini{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--verde);font-weight:700}
+  .gv-mini select{font-size:13px;padding:4px 6px;min-height:0;height:auto;width:auto;flex:1;max-width:220px;border-radius:8px}
+  .gv-mini.falta select{border:2px solid var(--rojo);background:#fff3f2}
+  .opc-chk .opc-card{position:relative;cursor:pointer;padding-left:46px}
+  .opc-chk .opc-card input{position:absolute;opacity:0;width:1px;height:1px}
+  .opc-chk .chk{position:absolute;left:14px;top:16px;width:22px;height:22px;border:2px solid #b8aea4;border-radius:6px;background:#fff}
+  .opc-chk .opc-card:has(input:checked){border-color:var(--wa);background:#f1faf3}
+  .opc-chk input:checked + .chk{background:var(--wa);border-color:var(--wa)}
+  .opc-chk input:checked + .chk::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .elige-tit small{font-size:14px;font-weight:600;color:var(--gris)}
+  .rosca-msg{background:#fff6dc;border:1px solid #e3c27a;border-radius:10px;padding:10px 12px;color:#6b4a12;font-weight:700;margin:10px 0}
+  .mapa-box iframe{width:100%;height:190px;border:0;border-radius:10px;display:block}
+  .mapa-liga{display:inline-block;margin:6px 0 4px;font-size:14px;color:#0b6bcb}
   .fin-pie{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;margin-top:0!important}
   .anticipo{font-size:18px;font-weight:800;color:#16803f;margin:4px 0 10px}
   .enviar{font-size:15px;line-height:1.15;text-align:left}
@@ -345,7 +370,8 @@
   </div>
   <nav class="cab-nav">
     <button type="button" id="navAtras">← Regresar</button>
-    <button type="button" id="navAdelante">Avanzar →</button>
+    <button type="button" id="navAdelante" hidden>Avanzar →</button>
+    <span class="tot-arriba" id="totArriba"></span>
   </nav>
 </header>
 
@@ -399,8 +425,8 @@
   
   </div>
   <div class="notas-entrega">
-    <div class="incluye"><b>Entrega:</b> todos los pedidos se recogen en La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango.</div>
-    <div class="incluye" style="margin-top:10px">🚗 <b>¿Necesitas envío a domicilio?</b> Te sugerimos pedir un UBER o te recomendamos un repartidor, sin responsabilidad para La NUEVA cocina de Bethy.</div>
+    <div class="incluye"><b>📍 Entrega:</b> todos los pedidos se recogen en La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango.
+      <span style="display:block;margin-top:8px">🚗 <b>¿Necesitas envío a domicilio?</b> Te sugerimos pedir un UBER o te recomendamos un repartidor, sin responsabilidad para La NUEVA cocina de Bethy.</span></div>
   </div>
       <p class="aviso-paso" id="avisoPortada"></p>
       <button type="button" class="continuar" id="entrar">Haz tu pedido</button>
@@ -409,47 +435,30 @@
 
   <!-- ================= PANTALLA 1: ELEGIR Y ARMAR EL PEDIDO ================= -->
   <section class="elige pe">
-    <p class="elige-tit">¿Qué te gustaría pedir?</p>
-    <div class="opc">
-      <button type="button" class="opc-card" data-ir="cenas">
-        <span class="ico">🍗</span>
-        <span class="tit">Cena familiar</span>
-        <span class="txt">De 6 a 35 personas. También se hacen personalizadas.</span>
-        <span class="ver">Ver cenas →</span>
-      </button>
-      <button type="button" class="opc-card" data-ir="individuales">
-        <span class="ico">🍽️</span>
-        <span class="tit">Porción individual</span>
-        <span class="txt">Pechuga, pavo, lomo o pierna con las guarniciones tradicionales de Nochebuena.</span>
-        <span class="ver">Ver porciones →</span>
-      </button>
+    <p class="elige-tit">¿Qué te gustaría pedir? <small>(marca una o varias)</small></p>
+    <div class="opc opc-chk">
+      <label class="opc-card"><input type="checkbox" class="tipo-chk" id="tipoEsp" value="especiales"><span class="chk" aria-hidden="true"></span>
+        <span class="ico">🐖</span><span class="tit">Cena especial</span>
+        <span class="txt">Lechón, pavipollo u otras proteínas. Cotización por kilo.</span></label>
+      <label class="opc-card"><input type="checkbox" class="tipo-chk" id="tipoFam" value="cenas"><span class="chk" aria-hidden="true"></span>
+        <span class="ico">🍗</span><span class="tit">Cena familiar</span>
+        <span class="txt">De 6 a 35 personas. También se hacen personalizadas.</span></label>
+      <label class="opc-card"><input type="checkbox" class="tipo-chk" id="tipoInd" value="individuales"><span class="chk" aria-hidden="true"></span>
+        <span class="ico">🍽️</span><span class="tit">Porción individual</span>
+        <span class="txt">Pechuga, pavo, lomo o pierna con las guarniciones tradicionales de Nochebuena.</span></label>
     </div>
+    <p class="nota" style="margin-top:8px">Puedes marcar varias. Te llevamos en orden: cena especial, cena familiar y porción individual.</p>
     <div class="incluye" style="margin-top:12px"><b>Todas las cenas incluyen:</b> puré de papa, coditos al pesto y ensalada de col, más un gravy a elegir (ciruela, champiñones o tamarindo picosito).</div>
   </section>
 
-  <div class="pa barra-tipo"><button type="button" class="volver" id="cambiarTipo">← Cambiar: cena familiar o porción individual</button>
+  <div class="pa barra-tipo"><button type="button" class="volver" id="cambiarTipo">← Cambiar tipo de cena</button>
     <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
 
-  <section class="paso pa tipo" data-paso="cenas">
-    <h2 class="sr-only">Elige tu cena</h2>
-    <div class="especial-box familia-box" id="familiaBox">
-      <label class="esp-check"><input type="checkbox" id="quiereFam"><span class="esp-caja" aria-hidden="true"></span> <span>CENA FAMILIAR <small>(Platillos tradicionales)</small></span></label>
-      <div id="famCont" hidden>
-        <select id="selCenas" aria-label="Elige tu cena" class="sel-plato" data-grupo="principales"></select>
-        <div id="principales" class="dd"></div>
-        <div class="gravy-box" id="gbox-principales" hidden>
-      <h3>Selecciona tu gravy</h3>
-      <p class="nota">Cada cena incluye un gravy; elige uno para cada una. ¿Quieres más? Lo puedes agregar en la siguiente pantalla (½ litro).</p>
-      <div id="gravy-principales"></div>
-        </div>
-        <div class="dd" id="lleva-principales"></div>
-        <div class="mi-sel" id="mi-principales"></div>
-        <div class="suma-guar" id="sumaGuar" hidden></div>
-      </div>
-    </div>
+  <section class="paso pa tipo" data-paso="especiales">
+    <h2 class="sr-only">Cena especial</h2>
     <div class="especial-box" id="especialBox">
       <label class="esp-check"><input type="checkbox" id="quiereEsp"><span class="esp-caja" aria-hidden="true"></span> <span>CENA ESPECIAL <small>(Cotización por kilo: lechón, pavipollo u otras proteínas)</small></span></label>
-      <div id="espCont" hidden>
+      <div id="espCont">
         <p class="nota">Lechón, pavipollo u otra proteína. El lechón y otra proteína se cotizan a $150 el kilo; el pavipollo se aparta con $1,000 y su costo se confirma al pesarlo. Incluye las guarniciones de 1 litro. El lechón lleva salsa de habanero (con o sin); el pavipollo y otra proteína llevan un gravy a elegir.</p>
         <label class="campo" for="selEsp">Elige tu proteína</label>
         <select id="selEsp" aria-label="Elige tu cena especial" class="sel-plato" data-grupo="especial"></select>
@@ -461,6 +470,25 @@
         </div>
         <div class="dd" id="lleva-especial"></div>
         <div class="mi-sel" id="mi-especial"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="paso pa tipo" data-paso="cenas">
+    <h2 class="sr-only">Elige tu cena</h2>
+    <div class="especial-box familia-box" id="familiaBox">
+      <label class="esp-check"><input type="checkbox" id="quiereFam"><span class="esp-caja" aria-hidden="true"></span> <span>CENA FAMILIAR <small>(Platillos tradicionales)</small></span></label>
+      <div id="famCont">
+        <select id="selCenas" aria-label="Elige tu cena" class="sel-plato" data-grupo="principales"></select>
+        <div id="principales" class="dd"></div>
+        <div class="gravy-box" id="gbox-principales" hidden>
+      <h3>Selecciona tu gravy</h3>
+      <p class="nota">Cada cena incluye un gravy; elige uno para cada una. ¿Quieres más? Lo puedes agregar en la siguiente pantalla (½ litro).</p>
+      <div id="gravy-principales"></div>
+        </div>
+        <div class="dd" id="lleva-principales"></div>
+        <div class="mi-sel" id="mi-principales"></div>
+        <div class="suma-guar" id="sumaGuar" hidden></div>
       </div>
     </div>
   </section>
@@ -535,10 +563,10 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <p class="anticipo" id="montoAnticipo"></p>
+    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido. A continuación, las opciones para pagar tu anticipo del 50%.</p>
-    <fieldset class="pills"><div class="fila">
+    <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
 
@@ -556,7 +584,7 @@
       <p class="nota" style="margin-top:8px">Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
     </div>
     <div id="pagoMP" class="panel">
-      <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar anticipo con Mercado Pago</a>
+      <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <p class="nota" id="mpNota" style="margin-top:8px">Al recibir tu pedido te enviamos por WhatsApp el enlace de Mercado Pago para pagar tu anticipo con tarjeta de débito o crédito.</p>
     </div>
@@ -584,7 +612,7 @@
       <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
     </div></fieldset>
     <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
-    <div id="espFinBox" style="margin-top:16px">
+    <div id="espFinBox" style="margin-top:16px;display:none" hidden>
       <h2>¿Quisieras reservar cena especial?</h2>
       <p class="nota" style="margin:0 0 6px">En caso de que te lo hayas perdido, también puedes reservar cena especial: lechón, pavipollo u otras proteínas, con cotización por kilo.</p>
       <fieldset class="pills vertical"><div class="fila">
@@ -613,10 +641,13 @@
       <input type="text" id="ayudaOtro" placeholder="Escribe aquí lo que necesitas">
     </div>
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
+    <label class="campo" for="proveedor" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</label>
+    <input type="text" id="proveedor" placeholder="Ej. florería, renta de mesas, fotografía (opcional)">
   </section>
   <section class="p8 fin-pie" hidden>
     <input type="checkbox" id="anioNuevo" hidden>
     <p class="aviso-paso" id="avisoFin"></p>
+    <p class="rosca-msg" id="graciasRosca" hidden>👑 Despreocúpate, nosotros el día primero te recordamos para que hagas tu pedido de la deliciosísima Rosca de Reyes.</p>
     <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba y, si pagaste en tu banco, también puedes adjuntar tu comprobante en ese mismo chat.</p>
   </section>
 
@@ -632,6 +663,12 @@
     <h2 id="tConf">Tu pedido completo</h2>
     <p class="nota" style="margin:0 0 8px">Revisa que todo esté bien. Al tocar "Pedido confirmado, OK" se abre WhatsApp para mandárselo a Bethy.</p>
     <div class="resumen-final conf-texto" id="confirmaTexto"></div>
+    <p class="rosca-msg" id="roscaMsg" hidden>👑 Despreocúpate, nosotros el día primero te recordamos para que hagas tu pedido de la deliciosísima Rosca de Reyes.</p>
+    <div class="mapa-box">
+      <p class="nota" style="margin:10px 0 6px"><b>📍 Recoges en:</b> La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango.</p>
+      <iframe id="mapa" title="Mapa de La Cocina de Bethy" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://maps.google.com/maps?q=Cerro%20del%20Consuelo%20104%2C%20Lomas%20del%20Parque%2C%20Durango%2C%20Dgo.&z=16&output=embed"></iframe>
+      <a class="mapa-liga" href="https://www.google.com/maps/search/?api=1&query=Cerro%20del%20Consuelo%20104%2C%20Lomas%20del%20Parque%2C%20Durango%2C%20Dgo." target="_blank" rel="noopener">Abrir en Google Maps</a>
+    </div>
     <button type="button" class="continuar" id="confirmaOk">Pedido confirmado, OK</button>
     <button type="button" class="btn-otra" id="confirmaVolver" style="margin-top:10px">Modificar algo</button>
     <div id="modifLinks" hidden>
@@ -676,7 +713,8 @@
 </div>
 <div class="barra">
   <div class="dentro">
-    <div class="total"><small>Total de tu pedido (pesos)</small><strong id="total">$0</strong></div>
+    <button type="button" class="enviar" id="avanzar">Avanzar →</button>
+    <div class="total" hidden><small>Total de tu pedido (pesos)</small><strong id="total">$0</strong></div>
     <button type="button" class="enviar off" id="enviar">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
       Recibir confirmación de orden
@@ -791,7 +829,7 @@ for (const [g, items] of Object.entries(MENU)){
     return `<div class="item" id="i-${it.id}">
       <div class="it-fila">${it.img?`<img class="it-mini" src="${FOTOS[it.img]}" alt="${esc(it.n)}" loading="lazy">`:`<span class="it-mini sin">🍽️</span>`}
       <div class="it-cuerpo"><span class="nom">${it.lt?`<span class="lt">${it.lt}</span>`:""}${it.n}</span>${it.d?`<span class="desc">${it.d}</span>`:""}
-      ${filas}</div></div>${it.aviso?`<span class="aviso-item">⚠️ ${it.aviso}</span>`:""}${ops}${kil}</div>`;
+      ${filas}${(g==="principales"||g==="especial"||g==="individuales") && !it.sinGravy ? `<div class="gv-in" id="gvin-${it.id}"></div>` : ""}</div></div>${it.aviso?`<span class="aviso-item">⚠️ ${it.aviso}</span>`:""}${ops}${kil}</div>`;
   }).join("");
 }
 function llevaHTML(g,it){
@@ -830,6 +868,7 @@ function slotsDe(g){
   return out;
 }
 const slotsCena = () => [...slotsDe("principales"), ...slotsDe("especial"), ...slotsDe("individuales")];
+var marcarGravy=false;
 function pintarGravy(){
   ["principales","especial","individuales"].forEach(g=>{
     const s=slotsDe(g), sel=document.querySelector(`.sel-plato[data-grupo="${g}"]`);
@@ -838,6 +877,13 @@ function pintarGravy(){
     const radios=(key)=>`<fieldset class="pills"><div class="fila">${GRAVY.map(v=>`<label><input type="radio" name="gv-${key}" data-gv="${key}" value="${v}"${gravySel[key]===v?" checked":""}> ${v}</label>`).join("")}</div></fieldset>`;
     const it0 = sel && sel.value ? byId[sel.value] : null;
     const preRow = (it0 && !it0.sinGravy && !s.some(x=>x.key.split("|")[0]===it0.id)) ? `<div class="gravy-cena"><span class="quien">${esc(it0.n)}</span>${radios("pre|"+it0.id)}</div>` : "";
+    { const mini=(key,etq)=>`<label class="gv-mini${marcarGravy && !gravySel[key]?" falta":""}"><span>${etq}</span><select data-gv="${key}"><option value="">Elige tu gravy…</option>${GRAVY.map(v=>`<option${gravySel[key]===v?" selected":""}>${v}</option>`).join("")}</select></label>`;
+      MENU[g].filter(it=>!it.sinGravy).forEach(it=>{ const box=$("gvin-"+it.id); if(!box) return;
+        const mios=s.filter(x=>x.key.split("|")[0]===it.id);
+        let h="";
+        if (mios.length) h=mios.map((x,n)=>mini(x.key, mios.length>1 ? `Gravy ${x.txt.replace(it.n,"").replace(/^ /,"")||"#"+(n+1)}:` : "Gravy:")).join("");
+        else if (it0 && it0.id===it.id) h=mini("pre|"+it.id,"Gravy:");
+        box.innerHTML=h; }); }
     $("gravy-"+g).innerHTML = preRow + (s.length ? s.map(x=>`<div class="gravy-cena"><span class="quien">${esc(x.txt)}</span>
       <fieldset class="pills"><div class="fila">${GRAVY.map(v=>`<label><input type="radio" name="gv-${x.key}" data-gv="${x.key}" value="${v}"${gravySel[x.key]===v?" checked":""}> ${v}</label>`).join("")}</div></fieldset></div>`).join("")
       : "");
@@ -993,8 +1039,8 @@ PASOS.forEach(p=>{
   if (p.dataset.paso==="cenas"){
     const q=document.createElement("div"); q.className="otra-q";
     q.innerHTML=`<button type="button" class="btn-otra" id="otraCena">＋ Deseo añadir otra cena</button>`; q.id="otraCenaBox"; q.hidden=true;
-    const esp=cuerpo.querySelector("#especialBox"), suma=cuerpo.querySelector("#sumaGuar");
-    cuerpo.append(suma,av,btn,q,esp);
+    const suma=cuerpo.querySelector("#sumaGuar");
+    cuerpo.append(suma,av,btn,q);
   } else cuerpo.append(av,btn);
   const res=document.createElement("div"); res.className="resumen";
   p.append(cuerpo,res);
@@ -1005,6 +1051,7 @@ function resumenDe(k){
   switch(k){
     case "entrega": return [diaTexto()?`Entrega: ${diaTexto()}${val("hora")?", "+val("hora")+" hrs":""}`:"", "Recoge en La Cocina de Bethy", recibe()?"Quién recoge: "+recibe():""].filter(Boolean).join("\n");
     case "gravy": return slotsCena().length ? gravyTexto().join("\n") : "No aplica (no elegiste cena)";
+    case "especiales": { const l=lineas("especial"); return l.length ? [...l, ...gravyTexto("especial").map(x=>"  Gravy · "+x)].join("\n") : "Nada seleccionado"; }
     case "cenas": case "individuales": case "extras": case "postres": {
       const g=k==="cenas"?"principales":k, l=lineas(g);
       if (!l.length) return "Nada seleccionado";
@@ -1017,23 +1064,42 @@ function resumenDe(k){
 }
 function faltaEn(k){
   if (k==="entrega") return faltaEntrega();
+  if (k==="especiales"){
+    const f=[];
+    if (!$("selEsp").value && !MENU.especial.some(it=>piezas(it)>0)) f.push("elegir la proteína de tu cena especial");
+    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && !radio("kgq-"+it.id))) f.push("decir si sabes cuántos kilos pesa tu cena especial");
+    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && radio("kgq-"+it.id)==="si" && !costoEsp(it.id))) f.push("escribir los kilos y tocar Cotizar");
+    else if (piezas(byId.otraProt)>0 && sel.otraProt.extra==="Otro" && !val("otroProt")) f.push("escribir qué otra proteína quieres");
+    else if (gravyFaltaEn("especial")) f.push("elegir el gravy de tu cena especial");
+    return f;
+  }
   for (const [kk,g] of [["cenas","principales"],["individuales","individuales"]]){
     if (k!==kk) continue;
     const sl=document.querySelector(`.sel-plato[data-grupo="${g}"]`), f=[];
     if (sl.value && !slotsDe(g).some(x=>x.key.split("|")[0]===sl.value) && (!slotsDe(g).length || gravySel["pre|"+sl.value])){
       if (!gravySel["pre|"+sl.value]) f.push("elegir tu gravy");
       f.push("agregar tu platillo con el botón +");
-    } else if ($("quiereEsp").checked && !$("selEsp").value) f.push("elegir la proteína de tu cena especial (o quitar la casilla)");
-    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && !radio("kgq-"+it.id))) f.push("decir si sabes cuántos kilos pesa tu cena especial");
-    else if (MENU.especial.some(it=>it.kilos && piezas(it)>0 && radio("kgq-"+it.id)==="si" && !costoEsp(it.id))) f.push("escribir los kilos y tocar Cotizar");
-    else if (piezas(byId.otraProt)>0 && sel.otraProt.extra==="Otro" && !val("otroProt")) f.push("escribir qué otra proteína quieres");
-    else if (gravyFaltaEn("especial")) f.push("elegir el gravy de tu cena especial");
+    } else if (!sl.value && !MENU[g].some(it=>piezas(it)>0)) f.push(g==="principales"?"elegir tu cena":"elegir tu platillo");
     else if (gravyFaltaEn(g)) f.push(g==="principales"?"elegir el gravy de cada cena":"elegir el gravy de tus platos");
     return f;
   }
   return [];
 }
-const PLATILLO=["cenas","individuales"];
+const PLATILLO=["especiales","cenas","individuales"];
+const GRUPO_DE={especiales:"especial", cenas:"principales", individuales:"individuales"};
+const tiposMarcados = () => [...document.querySelectorAll(".tipo-chk")].filter(c=>c.checked).map(c=>c.value);
+function siguienteTipo(k){ const t=tiposMarcados(); const i=PLATILLO.indexOf(k); return PLATILLO.slice(i+1).find(x=>t.includes(x)); }
+function anteriorTipo(k){ const t=tiposMarcados(); const i=PLATILLO.indexOf(k); return PLATILLO.slice(0,i).reverse().find(x=>t.includes(x)); }
+function limpiarGrupo(g){
+  MENU[g].forEach(it=>variantes(it).forEach(v=>{ const k=it.id+"|"+v.k; if(cant[k]) setCant(k,0); }));
+  const sl=document.querySelector(`.sel-plato[data-grupo="${g}"]`); if (sl && sl.value){ sl.value=""; sl.dispatchEvent(new Event("change")); }
+}
+function empezarTipos(){
+  const t=tiposMarcados(); if (!t.length) return;
+  PLATILLO.forEach(k=>{ if (!t.includes(k)) limpiarGrupo(GRUPO_DE[k]); });
+  $("quiereEsp").checked=t.includes("especiales"); $("quiereFam").checked=t.includes("cenas");
+  preguntadoInd=true; abrir(t[0]);
+}
 let contactoListo=false, volverAPre=false, preguntadoInd=false;
 const datosListos = () => contactoListo;
 function pedirDatos(){
@@ -1050,16 +1116,15 @@ function pantalla(n){
   vis(".pp",()=>n===3); vis(".pr",()=>n===4); vis(".px",()=>n===5); vis(".pi",()=>n===6); vis(".p2",()=>n===7); vis(".p8",()=>n===8);
   $("cabecera").hidden = false;
   $("navAtras").hidden = n===0;
-  document.querySelector(".barra").hidden = n<=1; document.body.classList.toggle("sin-barra", n<=1);
+  document.querySelector(".barra").hidden = false; document.body.classList.remove("sin-barra");
+  document.querySelector(".barra").classList.toggle("centro", n===8);
   $("banner").textContent = n===0 ? "Tus datos y día para recoger" : n===1 ? "Elige tu tipo de cena" : n===8 ? "Finalizar" : n===7 ? "Revisa tu pedido" : n===6 ? "Ya casi terminamos" : n===5 ? "Complementos y guarniciones extras" : n===3 ? "Postres y repostería fina" : "Selecciona tu cena navideña";
   $("regresarPlatillo").textContent = "← Regresar a complementarios y extras";
   $("extVolver").textContent = tipoElegido==="cenas" ? "← Regresar a tu cena familiar" : "← Regresar a tu porción individual";
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
   if (n===2){
     const c=document.querySelector(`[data-paso="${tipoElegido}"] .cuerpo`), av=c.querySelector(":scope > .aviso-paso");
-    if (tipoElegido==="cenas"){ c.insertBefore($("sumaGuar"), av); c.appendChild($("especialBox")); $("especialBox").hidden=false; }
-    else { c.insertBefore($("sumaGuar"), av); $("especialBox").hidden=true; }
-    if (tipoElegido==="individuales") c.querySelector(":scope > .continuar").textContent = volverAPre ? "Continuar" : "Continuar a platillos complementarios y guarniciones extras";
+    c.insertBefore($("sumaGuar"), av);
   }
   PASOS.forEach(p=>p.classList.toggle("abierto",p.dataset.paso===activo));
   actualizar();
@@ -1098,22 +1163,23 @@ function clicPaso(p){ const b=document.querySelector(`[data-paso="${p}"] .cuerpo
 $("navAtras").addEventListener("click",()=>{
   const n=pantallaActual;
   if (n===1) pantalla(0);
-  else if (n===2) pantalla(1);
-  else if (n===5) pantalla(2);
+  else if (n===2){ const a=anteriorTipo(tipoElegido); if (a) abrir(a); else pantalla(1); }
+  else if (n===5){ const t=tiposMarcados(); if (t.length) abrir(t[t.length-1]); else pantalla(1); }
   else if (n===3) pantalla(5);
   else if (n===6) pantalla(3);
-  else if (n===7) pantalla(preguntadoInd && !hayInd() ? 6 : 3);
+  else if (n===7) pantalla(3);
   else if (n===8) pantalla(7);
 });
+$("avanzar").addEventListener("click",()=>$("navAdelante").click());
 $("navAdelante").addEventListener("click",()=>{
   const n=pantallaActual;
   if (n===0) $("entrar").click();
-  else if (n===1) abrir(tipoElegido||"cenas");
+  else if (n===1) empezarTipos();
   else if (n===2) clicPaso(tipoElegido);
   else if (n===5) clicPaso("extras");
   else if (n===3) clicPaso("postres");
   else if (n===6) $("indNo").click();
-  else if (n===7) $("enviar").click();
+  else if (n===7) irAFinalizar();
 });
 function hayInd(){ return MENU.individuales.some(it=>piezas(it)>0); }
 $("ok24").addEventListener("click",()=>{ $("aviso24").hidden=true; });
@@ -1129,15 +1195,14 @@ function terminar(k){
   const p=PASOS.find(x=>x.dataset.paso===k), f=faltaEn(k), av=p.querySelector(".aviso-paso");
   if (f.length){
     av.textContent="Falta: "+f.join(", ")+".";
-    const gb=p.querySelector(".gravy-box");
-    if (gb && f.some(x=>x.includes("gravy"))){ gb.classList.add("marcar","falta"); gb.hidden=false; gb.scrollIntoView({behavior:"smooth",block:"center"}); }
+    if (f.some(x=>x.includes("gravy"))){ marcarGravy=true; pintarGravy(); const m=p.querySelector(".gv-mini.falta"); if (m) m.scrollIntoView({behavior:"smooth",block:"center"}); }
     return;
   }
   av.textContent="";
   p.classList.add("hecho");
-  if (PLATILLO.includes(k)) { if (volverAPre){ volverAPre=false; pantalla(7); } else pantalla(5); }
+  if (PLATILLO.includes(k)) { const sig=siguienteTipo(k); if (sig) abrir(sig); else if (volverAPre){ volverAPre=false; pantalla(7); } else pantalla(5); }
   else if (k==="extras") pantalla(3);
-  else pantalla(preguntadoInd ? 7 : 6);
+  else pantalla(7);
 }
 $("preSig").addEventListener("click",()=>{
   const f=[...faltaEntrega()];
@@ -1164,7 +1229,7 @@ function pintarSuma(){
 }
 function actualizar(){
   pintarMP();
-  { const b=$("espFinBox"); if(b) b.hidden = MENU.especial.some(it=>piezas(it)>0); }
+
   { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(Math.round(total()/2))}${hayLechon()?" + 50% de lo que está por cotizar":""}` : ""; }
   guardarPronto();
   pintarSuma();
@@ -1178,7 +1243,8 @@ function actualizar(){
   $("ayudaNota").hidden = !ayudaLista().length;
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
-  const et=$("enviar").lastChild; if (et && et.nodeType===3) et.textContent = pantallaActual===8 ? " Recibir confirmación de orden" : " Finalizar";
+  $("enviar").hidden = pantallaActual!==8; $("avanzar").hidden = pantallaActual===8 || (pantallaActual===1 && !tiposMarcados().length);
+  $("totArriba").textContent = hayPedido() ? "Total: "+fmt(total())+(hayLechon()?" +":"") : "";
   if (!f.length) $("aviso").textContent="";
 }
 
@@ -1247,6 +1313,19 @@ $("enviar").addEventListener("click",()=>{
     return;
   }
   if (pantallaActual!==8){ $("aviso").textContent=""; pantalla(8); return; }
+  enviarFinal();
+});
+function irAFinalizar(){
+  const f=faltaTodo();
+  if (f.length){
+    $("aviso").textContent="Falta: "+f.join(", ")+".";
+    if (faltaContacto().length) pedirDatos();
+    else if (faltaEntrega().length) abrir("entrega");
+    return;
+  }
+  $("aviso").textContent=""; pantalla(8);
+}
+function enviarFinal(){
   if (!radio("pago")){ $("avisoFin").textContent="Falta: elige cómo vas a pagar tu anticipo."; $("secPago").scrollIntoView({behavior:"smooth"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !pagoAcordado){ $("avisoFin").textContent="Falta: dinos si estás de acuerdo con pagar en tu banco."; $("pagoAcuerdo").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (radio("pago")==="Tarjeta con Mercado Pago" && mpAuto() && !mpPago){ $("avisoFin").textContent="Falta: paga tu anticipo con el botón azul de Mercado Pago."; $("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}); return; }
@@ -1255,20 +1334,22 @@ $("enviar").addEventListener("click",()=>{
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
-  document.querySelector('.mod-link[data-mod="2"]').textContent = tipoElegido==="individuales" ? "🍽️ Tu porción individual" : "🍽️ Tu cena";
+  document.querySelector('.mod-link[data-mod="2"]').textContent = "🍽️ Tu cena (tipo y platillos)";
   $("modifLinks").hidden=true; $("confirmaModal").hidden=false;
-});
+  $("roscaMsg").hidden = !$("reyes").checked;
+  { const m=$("mapa"); if (m && !m.src) m.src=m.dataset.src; }
+}
 $("confirmaVolver").addEventListener("click",()=>{ $("modifLinks").hidden=false; $("modifLinks").scrollIntoView({behavior:"smooth",block:"nearest"}); });
 document.querySelectorAll(".mod-link").forEach(b=>b.addEventListener("click",()=>{
   $("confirmaModal").hidden=true; $("modifLinks").hidden=true;
-  const n=+b.dataset.mod; if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
+  const n=+b.dataset.mod; if (n===2) pantalla(1); else if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
 }));
 $("confirmaOk").addEventListener("click",()=>{
   $("confirmaModal").hidden=true;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
   registrar(datosPedido());
   if (radio("otraReserva")==="Sí") nuevoPedido();
-  else { borrarGuardado(); $("graciasFin").hidden=false; }
+  else { borrarGuardado(); $("graciasFin").hidden=false; $("graciasRosca").hidden=!$("reyes").checked; }
 });
 var fechasUsadas=[];
 var pagoAcordado=false, comprobante=null, mpPago=null, mpFallo=false;
@@ -1351,7 +1432,7 @@ function nuevoPedido(){
   for (const k in KGCOT) delete KGCOT[k];
   document.querySelectorAll(".sel-plato").forEach(sl=>{ sl.value=""; sl.dispatchEvent(new Event("change")); });
   ["quiereFam","quiereEsp","reyes","espFin"].forEach(id=>$(id).checked=false); $("espFinDet").hidden=true; $("espFinProt").value=""; $("espFinFecha").value="";
-  $("famCont").hidden=true; $("espCont").hidden=true;
+  document.querySelectorAll(".tipo-chk").forEach(c=>c.checked=false);
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
   ["pagoTrans","pagoDimo","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
   { const mp=document.querySelector('input[name="pago"][value="Tarjeta con Mercado Pago"]'); mp.checked=true; $("pagoMP").hidden=false; }
@@ -1381,7 +1462,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
@@ -1448,7 +1529,7 @@ function restaurar(){
     if (d.FOLIO) FOLIO=d.FOLIO;
     if (d.fechasUsadas && d.fechasUsadas.length){ fechasUsadas=d.fechasUsadas; marcarFechasUsadas(); $("notaSegundo").hidden=false; }
     contactoListo=!!d.contactoListo; preguntadoInd=!!d.preguntadoInd; if (d.tipoElegido) tipoElegido=d.tipoElegido;
-    $("famCont").hidden=!$("quiereFam").checked; $("espCont").hidden=!$("quiereEsp").checked;
+
     $("otraFecha").hidden = val("dia")!=="otro"; $("recibeBox").hidden = $("mismo").checked;
     llenarHoras(); $("hora").value = c["v:hora"]||"";
     document.querySelectorAll(".sel-plato").forEach(sl=>{ const v=c["v:"+sl.id]; if(v){ sl.value=v; sl.dispatchEvent(new Event("change")); } });
