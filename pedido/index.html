@@ -1322,7 +1322,7 @@ function actualizar(){
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
   if (pantallaActual===8) modoEdicion=false;
-  $("avanzar").textContent = esGuardar() ? "Guardar cambios ✓" : pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
+  $("avanzar").textContent = esGuardar() ? "Regresar al pedido ✓" : pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
   $("enviar").hidden = pantallaActual!==8; $("avanzar").hidden = pantallaActual===8 || (pantallaActual===1 && !tiposMarcados().length);
   $("totArriba").textContent = hayPedido() ? "Total: "+fmt(total())+(hayLechon()?" +":"") : "";
   if (!f.length) $("aviso").textContent="";
