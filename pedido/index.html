@@ -704,6 +704,10 @@
       <summary>¿Te gustaría ayudar a una fundación donando algún artículo nuevo o usado a quien más lo necesita?</summary>
       <div class="opc-cuerpo">
     <fieldset class="pills"><div class="fila"><label class="donacion"><input type="checkbox" id="donacion"> <span>🎁 Sí, me gustaría donar</span></label></div></fieldset>
+    <div id="donacionBox" hidden>
+      <p class="nota" style="margin:10px 0 6px;color:#16803f;font-weight:700">💚 Enhorabuena, es más bonito dar que recibir. Cuéntamelo todo. Ayudemos.</p>
+      <textarea id="donacionTxt" placeholder="¿Qué te gustaría donar? (artículo, cantidad, si es nuevo o usado…)"></textarea>
+    </div>
       </div>
     </details>
   </section>
@@ -1092,7 +1096,7 @@ function mensaje(pant){
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
   if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
-  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría ayudar a una fundación donando algún artículo nuevo o usado a quien más lo necesita.*\n`;
+  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría ayudar a una fundación donando algún artículo nuevo o usado a quien más lo necesita.*${val("donacionTxt")?"\n"+val("donacionTxt"):""}\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
@@ -1385,6 +1389,7 @@ document.addEventListener("change",e=>{
   if (t.dataset && t.dataset.chk){ setCant(t.dataset.chk, t.checked?1:0); t.checked = cant[t.dataset.chk]>0; }
   if (t.id==="comprobante") leerComprobante(t.files[0]);
   if (t.dataset && t.dataset.kgkey){ const v=parseFloat(t.value)||0; setCant(t.dataset.kgkey, v); if (cant[t.dataset.kgkey]!==v) t.value="0"; }
+  if (t.id==="donacion") $("donacionBox").hidden = !t.checked;
   if (t.id==="provMismo") $("provTelBox").hidden = t.checked;
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
   if (t.name==="otraReserva"){ $("otraResNota").hidden = !t.checked; $("avisoFin").textContent=""; }
@@ -1539,7 +1544,7 @@ function nuevoPedido(){
   for (const k in gravySel) delete gravySel[k];
   for (const k in KGCOT) delete KGCOT[k];
   document.querySelectorAll(".sel-plato").forEach(sl=>{ sl.value=""; sl.dispatchEvent(new Event("change")); });
-  ["quiereFam","quiereEsp","reyes","espFin","donacion"].forEach(id=>$(id).checked=false); $("espFinDet").hidden=true; $("espFinProt").value=""; $("espFinFecha").value="";
+  ["quiereFam","quiereEsp","reyes","espFin","donacion"].forEach(id=>$(id).checked=false); $("donacionBox").hidden=true; $("donacionTxt").value=""; $("espFinDet").hidden=true; $("espFinProt").value=""; $("espFinFecha").value="";
   document.querySelectorAll(".tipo-chk").forEach(c=>c.checked=false);
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
   ["pagoTrans","pagoDimo","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
@@ -1569,7 +1574,7 @@ function datosPedido(){
   const grav=[...gravyTexto("principales"),...gravyTexto("especial"),...gravyTexto("individuales")];
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
-    otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked,
+    otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked, donacionTxt:$("donacion").checked ? val("donacionTxt") : "",
     total:total(), porCotizar:hayLechon(), formaPago:radio("pago")+(otraCant&&!mpPago?" (cantidad diferente)":""), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
@@ -1655,7 +1660,7 @@ function restaurar(){
     });
     if ($("otroProtBox")) $("otroProtBox").hidden = !(sel.otraProt && sel.otraProt.extra==="Otro");
     if ($("ayudaOtroBox")) $("ayudaOtroBox").hidden = !$("chkOtro").checked;
-    $("provTelBox").hidden = $("provMismo").checked; $("otraResNota").hidden = !$("otraFecha2").checked;
+    $("provTelBox").hidden = $("provMismo").checked; $("donacionBox").hidden = !$("donacion").checked; $("otraResNota").hidden = !$("otraFecha2").checked;
     $("espFinDet").hidden = !$("espFin").checked;
     { const f=radio("pago");
       if (f){ pagoAcordado=!!d.pagoAcordado && f!=="Tarjeta con Mercado Pago";
