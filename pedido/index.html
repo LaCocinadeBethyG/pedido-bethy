@@ -592,6 +592,12 @@
       <fieldset class="pills vertical"><div class="fila">
         <label><input type="checkbox" id="espFin"> <span>Quiero reservar una <b>cena especial</b></span></label>
       </div></fieldset>
+      <div id="espFinDet" hidden style="margin-top:10px">
+        <label class="campo" for="espFinProt">¿Qué proteína? *</label>
+        <select id="espFinProt"><option value="">Elige…</option><option>Lechón</option><option>Pavipollo</option><option>Pierna</option><option>Pavo</option><option>Otra proteína</option></select>
+        <label class="campo" for="espFinFecha" style="margin-top:8px">¿Para qué fecha? *</label>
+        <select id="espFinFecha"><option value="">Elige…</option><option>23 de diciembre</option><option>24 de diciembre</option><option>25 de diciembre</option><option>30 de diciembre</option><option>31 de diciembre (Fin de año)</option><option>1 de enero</option><option>Otra fecha (la platico con Bethy)</option></select>
+      </div>
     </div>
     <div class="obs-fin">
     <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
@@ -933,6 +939,7 @@ function pagoTexto(){
   else if (comprobante) t+=`✅ *Ya hice mi depósito* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
   return t;
 }
+const espFinActivo = () => $("espFin").checked && !$("espFinBox").hidden;
 function mensaje(pant){
   let m=(pant?"":`Hola Bethy, esta es mi confirmación de orden.\n\n`)+`🎄 *ORDEN ${folio()} – La NUEVA cocina de Bethy*\n\n*Nombre:* ${val("nombre")}\n*Tel:* ${val("tel")}\n*Entrega:* ${diaTexto()}, ${val("hora")} hrs\n*Recoge en:* La Cocina de Bethy, Cerro del Consuelo #104\n*Quién recoge:* ${recibe()}\n`;
   for (const g of Object.keys(MENU)){
@@ -945,7 +952,7 @@ function mensaje(pant){
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
-  if (!pant && $("espFin").checked && !$("espFinBox").hidden) m+=`\n🍖 *Quiero reservar una cena especial* (lechón, pavipollo u otra proteína). Por favor cotízame.\n`;
+  if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
   if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
@@ -1199,6 +1206,7 @@ document.addEventListener("change",e=>{
   if (t.id==="comprobante") leerComprobante(t.files[0]);
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
   if (t.name==="otraReserva"){ $("otraResNota").hidden = t.value!=="Sí"; $("avisoFin").textContent=""; }
+  if (t.id==="espFin") $("espFinDet").hidden = !t.checked;
   if (t.id==="chkOtro") $("ayudaOtroBox").hidden = !t.checked;
   if (t.classList && t.classList.contains("ayuda")) $("ayudaNota").hidden = !ayudaLista().length;
   if (t.name==="pago"){
@@ -1228,6 +1236,7 @@ $("enviar").addEventListener("click",()=>{
   if (!radio("pago")){ $("avisoFin").textContent="Falta: elige cómo vas a pagar tu anticipo."; $("secPago").scrollIntoView({behavior:"smooth"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !pagoAcordado){ $("avisoFin").textContent="Falta: dinos si estás de acuerdo con pagar en tu banco."; $("pagoAcuerdo").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !comprobante){ $("avisoFin").textContent="Falta: sube tu comprobante de pago."; $("compBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
@@ -1282,7 +1291,7 @@ function nuevoPedido(){
   for (const k in gravySel) delete gravySel[k];
   for (const k in KGCOT) delete KGCOT[k];
   document.querySelectorAll(".sel-plato").forEach(sl=>{ sl.value=""; sl.dispatchEvent(new Event("change")); });
-  ["quiereFam","quiereEsp","reyes","espFin"].forEach(id=>$(id).checked=false);
+  ["quiereFam","quiereEsp","reyes","espFin"].forEach(id=>$(id).checked=false); $("espFinDet").hidden=true; $("espFinProt").value=""; $("espFinFecha").value="";
   $("famCont").hidden=true; $("espCont").hidden=true;
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
   ["pagoTrans","pagoDimo","pagoMP","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
@@ -1312,7 +1321,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin:$("espFin").checked && !$("espFinBox").hidden, pagoHecho:radio("pago")!=="Tarjeta con Mercado Pago" && !!comprobante, comprobante:radio("pago")!=="Tarjeta con Mercado Pago" ? comprobante : null};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", pagoHecho:radio("pago")!=="Tarjeta con Mercado Pago" && !!comprobante, comprobante:radio("pago")!=="Tarjeta con Mercado Pago" ? comprobante : null};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
@@ -1394,6 +1403,7 @@ function restaurar(){
     });
     if ($("otroProtBox")) $("otroProtBox").hidden = !(sel.otraProt && sel.otraProt.extra==="Otro");
     if ($("ayudaOtroBox")) $("ayudaOtroBox").hidden = !$("chkOtro").checked;
+    $("espFinDet").hidden = !$("espFin").checked;
     { const f=radio("pago");
       if (f){ pagoAcordado=!!d.pagoAcordado && f!=="Tarjeta con Mercado Pago";
         $("pagoMP").hidden = f!=="Tarjeta con Mercado Pago";
