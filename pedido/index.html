@@ -340,7 +340,7 @@
   <!-- ================= PANTALLA 0: PORTADA ================= -->
   <section class="portada p0">
     <div class="portada-txt">
-      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de este nuevo pedido; no puede ser la misma fecha.</div>
+      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de esta otra cena; no puede ser la misma fecha. Conserva tu mismo número de pedido.</div>
       <div class="dos-col">
         <div class="sub">
           <h3>Tus datos</h3>
@@ -825,7 +825,13 @@ function crearFolio(){
   const ini=(val("nombre").normalize("NFD").replace(/[^A-Za-z ]/g,"").trim().split(/\s+/).map(w=>w[0]||"").join("").toUpperCase()+"XX").slice(0,2);
   FOLIO=`BG-${z(d.getDate())}${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}-${ini}${SUF}`;
 }
-function folio(){ return FOLIO; }
+function ocasion(){
+  const t=diaTexto(); const m=t.match(/(\d+) de (diciembre|enero)/); if(!m) return "";
+  const d=+m[1];
+  if (m[2]==="diciembre") return d<=25 ? "NAVIDAD" : "AÑO NUEVO";
+  return d<=1 ? "AÑO NUEVO" : "REYES";
+}
+function folio(){ const o=(FOLIO!=="—")?ocasion():""; return o ? `${FOLIO} ${o}` : FOLIO; }
 function horarioCorto(){
   const d=val("dia");
   if (d.startsWith("31")) return true;
@@ -899,7 +905,7 @@ function mensaje(pant){
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
-  if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te mando otro pedido.\n`;
+  if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
@@ -1197,7 +1203,7 @@ function nuevoPedido(){
   document.querySelectorAll(".ayuda").forEach(e=>e.checked=false); $("ayudaOtroBox").hidden=true;
   $("dia").value=""; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden=true;
   marcarFechasUsadas(); llenarHoras();
-  FOLIO="—"; crearFolio(); preguntadoInd=false; volverAPre=false;
+  preguntadoInd=false; volverAPre=false;
   $("notaSegundo").hidden=false;
   pintarGravy(); actualizar(); pantalla(0);
 }
