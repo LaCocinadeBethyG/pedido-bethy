@@ -405,6 +405,9 @@
   #confirmaModal .hoja{max-width:560px;width:calc(100% - 24px)}
   #confirmaOk{background:var(--rojo)!important;color:#fff}
   #confirmaVolver{background:var(--wa);border-color:var(--wa);color:#fff}
+  .mod-chk{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #eadfd3;cursor:pointer;font-size:16px}
+  .mod-chk input{width:20px;height:20px;flex:none;accent-color:var(--wa)}
+  .mod-chk span{color:#0b6bcb;text-decoration:underline}
   .mod-link{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid #eadfd3;padding:12px 4px;font:inherit;font-size:16px;color:#0b6bcb;text-decoration:underline;cursor:pointer}
 </style>
 </head>
@@ -747,12 +750,18 @@
       <button type="button" class="btn-otra" id="confirmaVolver">Modificar algo</button>
     </div>
     <div id="modifLinks" hidden>
-      <p class="nota" style="margin:12px 0 6px;font-weight:700">¿Qué quieres modificar?</p>
-      <button type="button" class="mod-link" data-mod="0">👤 Tus datos, día y hora para recoger</button>
-      <button type="button" class="mod-link" data-mod="2">🍽️ Tu cena</button>
-      <button type="button" class="mod-link" data-mod="5">🥗 Complementos y guarniciones extras</button>
-      <button type="button" class="mod-link" data-mod="3">🍰 Postres</button>
-      <button type="button" class="mod-link" data-mod="8">💳 Forma de pago, comentarios u otras opciones</button>
+      <p class="nota" style="margin:4px 0 8px">Marca lo que quieres modificar y dale <b>Siguiente</b>. Te llevamos en orden.</p>
+      <label class="mod-chk"><input type="checkbox" value="datos"> <span>👤 Tu nombre, teléfono, día y hora</span></label>
+      <label class="mod-chk"><input type="checkbox" value="especiales"> <span>⭐ Cena especial</span></label>
+      <label class="mod-chk"><input type="checkbox" value="cenas"> <span>🎄 Cena navideña familiar</span></label>
+      <label class="mod-chk"><input type="checkbox" value="individuales"> <span>🍽️ Porciones individuales</span></label>
+      <label class="mod-chk"><input type="checkbox" value="extras"> <span>🥗 Guarniciones y complementos extras</span></label>
+      <label class="mod-chk"><input type="checkbox" value="postres"> <span>🍰 Postres</span></label>
+      <p class="nota" id="modFalta" style="color:var(--rojo);font-weight:700;margin:8px 0 0" hidden>Marca al menos una opción.</p>
+      <div class="conf-botones">
+        <button type="button" class="continuar" id="modSiguiente">Siguiente →</button>
+        <button type="button" class="btn-otra" id="modCancelar">Cancelar</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1274,7 +1283,15 @@ $("avanzar").addEventListener("click",()=>{ $("navAdelante").click(); mostrarFal
 $("enviar").addEventListener("click",mostrarFalta);
 document.addEventListener("change",()=>{ if ($("faltaBarra").textContent) $("faltaBarra").textContent=""; },true);
 var modoEdicion=false;
-function esGuardar(){ const n=pantallaActual; return modoEdicion && (n===0||n===3||n===5||n===7||(n===2 && !siguienteTipo(tipoElegido))); }
+function esGuardar(){ const n=pantallaActual; return modoEdicion && !colaEdicion.length && (n===0||n===2||n===3||n===5||n===7); }
+function enEdicionCola(){ const n=pantallaActual; return modoEdicion && colaEdicion.length>0 && (n===0||n===2||n===3||n===5); }
+function validaEdicion(){
+  const n=pantallaActual;
+  if (n===0){ const f=faltaDatos(); if (f.length){ $("avisoPortada").textContent="Falta: "+f.join(", ")+"."; return false; } $("avisoPortada").textContent=""; }
+  if (n===2){ const p=PASOS.find(x=>x.dataset.paso===tipoElegido), f=faltaEn(tipoElegido), av=p.querySelector(".aviso-paso");
+    if (f.length){ av.textContent="Falta: "+f.join(", ")+"."; if (f.some(x=>x.includes("gravy"))){ marcarGravy=true; pintarGravy(); } return false; } av.textContent=""; }
+  return true;
+}
 function guardarEdicion(){
   const n=pantallaActual;
   if (n===0){ const f=faltaDatos(); if (f.length){ $("avisoPortada").textContent="Falta: "+f.join(", ")+"."; return; } $("avisoPortada").textContent=""; }
@@ -1283,6 +1300,7 @@ function guardarEdicion(){
   modoEdicion=false; pantalla(8); setTimeout(()=>$("enviar").click(), 150);
 }
 $("navAdelante").addEventListener("click",()=>{
+  if (enEdicionCola()){ if (validaEdicion()) irEdicion(colaEdicion.shift()); return; }
   if (esGuardar()){ guardarEdicion(); return; }
   const n=pantallaActual;
   if (n===0) $("entrar").click();
@@ -1357,7 +1375,7 @@ function actualizar(){
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
   if (pantallaActual===8) modoEdicion=false;
-  $("avanzar").textContent = esGuardar() ? "Regresar al pedido ✓" : pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
+  $("avanzar").textContent = enEdicionCola() ? "Siguiente →" : esGuardar() ? "Guardar pedido ✓" : pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
   $("enviar").hidden = pantallaActual!==8; $("avanzar").hidden = pantallaActual===8 || (pantallaActual===1 && !tiposMarcados().length);
   $("totArriba").textContent = hayPedido() ? "Total: "+fmt(total())+(hayLechon()?" +":"") : "";
   if (!f.length) $("aviso").textContent="";
@@ -1450,16 +1468,42 @@ function enviarFinal(){
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
-  document.querySelector('.mod-link[data-mod="2"]').textContent = "🍽️ Tu cena (tipo y platillos)";
-  $("modifLinks").hidden=true; $("confirmaModal").hidden=false;
+  modoLista(false); $("confirmaModal").hidden=false;
   $("roscaMsg").hidden = !$("reyes").checked;
 
 }
-$("confirmaVolver").addEventListener("click",()=>{ $("modifLinks").hidden=false; $("modifLinks").scrollIntoView({behavior:"smooth",block:"nearest"}); });
-document.querySelectorAll(".mod-link").forEach(b=>b.addEventListener("click",()=>{
-  $("confirmaModal").hidden=true; $("modifLinks").hidden=true;
-  const n=+b.dataset.mod; modoEdicion = n!==8; if (n===2) pantalla(1); else if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
-}));
+function modoLista(on){
+  $("modifLinks").hidden=!on; $("modFalta").hidden=true;
+  ["confirmaTexto","roscaMsg"].forEach(id=>{ if(on) $(id).dataset.oc=$(id).hidden?"1":""; $(id).hidden = on ? true : $(id).dataset.oc==="1"; });
+  document.querySelector("#confirmaModal .mapa-box").hidden=on;
+  document.querySelector("#confirmaModal .conf-botones").hidden=on;
+  if (on){
+    const t=tiposMarcados();
+    document.querySelectorAll(".mod-chk input").forEach(c=>c.checked=false);
+    $("modifLinks").scrollIntoView({block:"start"});
+  }
+}
+$("confirmaVolver").addEventListener("click",()=>modoLista(true));
+$("modCancelar").addEventListener("click",()=>modoLista(false));
+const ORDEN_MOD=["datos","especiales","cenas","individuales","extras","postres"];
+let colaEdicion=[];
+function irEdicion(k){
+  if (k==="datos") pantalla(0);
+  else if (PLATILLO.includes(k)){
+    const c=document.querySelector(`.tipo-chk[value="${k}"]`); if (c) c.checked=true;
+    if (k==="especiales") $("quiereEsp").checked=true;
+    if (k==="cenas"){ $("quiereFam").checked=true; $("famCont").hidden=false; }
+    if (k==="especiales") $("espCont").hidden=false;
+    abrir(k);
+  } else abrir(k);
+}
+$("modSiguiente").addEventListener("click",()=>{
+  const sel=[...document.querySelectorAll(".mod-chk input")].filter(c=>c.checked).map(c=>c.value);
+  if (!sel.length){ $("modFalta").hidden=false; return; }
+  colaEdicion=ORDEN_MOD.filter(k=>sel.includes(k));
+  $("confirmaModal").hidden=true; modoLista(false);
+  modoEdicion=true; irEdicion(colaEdicion.shift());
+});
 $("confirmaOk").addEventListener("click",()=>{
   $("confirmaModal").hidden=true;
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
