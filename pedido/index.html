@@ -23,7 +23,11 @@
   header.cab[hidden]{display:none}
   section{scroll-margin-top:84px}
   header.cab img{height:56px;width:auto;border-radius:8px;flex:none}
-  .cab-txt{min-width:0}
+  .cab-txt{min-width:0;flex:1}
+  header.cab{position:sticky}
+  .rep-top{flex:none;margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:6px;max-width:132px;background:#fff;color:#0f4a2b;border:0;border-radius:10px;padding:6px 8px;font:inherit;font-size:11.5px;font-weight:800;line-height:1.15;text-align:left;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+  .rep-top .tel-ico{font-size:18px}
+  .barra-tipo{display:none!important}
   .cab .banner{margin:0;color:#f3e6c6;font-weight:800;font-size:16px;line-height:1.2}
   .cab .folio{display:inline-block;margin-top:3px;font-size:12px;color:#e3c27a;border:1px solid #8a7440;border-radius:99px;padding:1px 9px}
   main{max-width:620px;margin:0 auto;padding:14px 14px 190px}
@@ -235,6 +239,7 @@
   .opt-txt .lt{font-size:11px;align-self:flex-start}
   .opt-p{font-weight:800;color:var(--rojo-osc);white-space:nowrap;margin-top:2px}
   .opt-p small{font-weight:600;color:var(--gris)}
+  .kg-pick select{font-size:14px;padding:5px 8px;min-height:0;height:auto;width:auto;border-radius:8px}
   @media (max-width:640px){
     .opt{display:grid;grid-template-columns:68px 1fr;grid-template-areas:"img txt" "img cant";column-gap:12px;row-gap:6px;align-items:start;padding:10px}
     .opt .mini{grid-area:img;width:68px;height:68px}
@@ -243,6 +248,7 @@
     .opt .cant-s{grid-area:cant;justify-self:end;gap:6px}
     .cant-s button{width:30px;height:30px;font-size:17px}
     .cant-s output{min-width:18px;font-size:15px}
+    .kg-pick select{font-size:14px;padding:5px 8px;min-height:0;height:auto;width:auto;border-radius:8px}
   }
   .aviso24 .hoja{border-radius:18px;margin:auto 12px;align-self:center}
   .aviso24 h2{color:var(--rojo);font-size:20px;margin:0 0 10px;text-transform:none;letter-spacing:0}
@@ -384,6 +390,7 @@
     <p class="banner" id="banner">Selecciona tu cena navideña</p>
     <span class="folio">Pedido <b id="folio">—</b></span>
   </div>
+  <button type="button" class="rep-top" data-rep><span class="tel-ico" aria-hidden="true">📞</span><span>Hablar con un representante</span></button>
   <nav class="cab-nav">
     <button type="button" id="navAtras">← Regresar</button>
     <button type="button" id="navAdelante" hidden>Avanzar →</button>
@@ -459,7 +466,7 @@
   </section>
 
   <div class="pa barra-tipo"><button type="button" class="volver" id="cambiarTipo">← Cambiar tipo de cena</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
 
   <section class="paso pa tipo" data-paso="especiales">
     <h2 class="sr-only">Cena especial</h2>
@@ -477,6 +484,7 @@
         </div>
         <div class="dd" id="lleva-especial"></div>
         <div class="mi-sel" id="mi-especial"></div>
+        <div class="suma-guar" id="sumaGuarEsp" hidden></div>
       </div>
     </div>
   </section>
@@ -517,7 +525,7 @@
 
   <!-- ===== Pantalla 5: platillos complementarios y guarniciones extras ===== -->
   <div class="px barra-tipo"><button type="button" class="volver" id="extVolver">← Regresar a tu cena</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
   <section class="paso px" data-paso="extras">
     <h2>Platillos complementarios y guarniciones extras</h2>
     <p class="nota">Elige con + y − cuántos quieres de cada uno. Presentación de 1 litro, no hay medios; el gravy extra es de ½ litro. Si no quieres nada extra, toca Avanzar.</p>
@@ -527,7 +535,7 @@
 
   <!-- ===== Pantalla 3: postres ===== -->
   <div class="pp barra-tipo"><button type="button" class="volver" id="regresarPlatillo">← Regresar a tu cena</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
   <section class="paso pp" data-paso="postres">
     <h2>Postres y repostería fina</h2>
     <p class="nota">¿Algo dulce para cerrar tu cena? Elige con + y − o toca Avanzar.</p>
@@ -536,14 +544,14 @@
 
   <!-- ===== Pantalla 4: preconfirmación ===== -->
   <div class="pr barra-tipo"><button type="button" class="volver" data-ir-pant="3">← Regresar a postres</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
   <div class="pr"><p class="aviso-paso" id="avisoPre"></p>
     <button type="button" class="continuar" id="preSig">Continuar</button></div>
 
 
   <!-- ===== Pantalla 6: ¿porción individual? ===== -->
   <div class="pi barra-tipo"><button type="button" class="volver" data-ir-pant="4">← Regresar</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
   <section class="pi pregunta-ind">
     <h2>¿Quieres añadir una porción individual?</h2>
     <p class="nota">Pechuga, pavo, lomo o pierna con las guarniciones tradicionales de Nochebuena.</p>
@@ -558,7 +566,7 @@
   <!-- ================= PANTALLA 2: PEDIDO, PAGO Y AYUDA ================= -->
   <section class="p2" id="secPedido" hidden>
     <div class="barra-tipo"><button type="button" class="volver" id="volver">← Modificar mi pedido</button>
-    <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
+</div>
     <h2>📝 Tu pedido</h2>
     <div id="resumenTexto" class="resumen-final"></div>
     <div class="obs-fin">
@@ -814,7 +822,7 @@ for (const [g, items] of Object.entries(MENU)){
       return `<div class="item-l" id="i-${it.id}">`+variantes(it).map(v=>{
         const key=it.id+"|"+v.k; cant[key]=0;
         const det=[it.sabores?"":it.d, it.rp?"Alcanza para "+it.rp:""].filter(Boolean).join(" · ");
-        return `<div class="opt">${thumb}<span class="opt-txt"><b>${it.n}${it.sabores?" · "+v.label:""}</b>${it.lt?` <span class="lt">${it.lt}</span>`:""}${det?`<small>${det}</small>`:""}<span class="opt-p">${it.cotiza&&!v.p?"<small>Por cotizar</small>":fmt(v.p)}${it.u?`<small>/${it.u}</small>`:""}</span></span><div class="cant cant-s"><button type="button" data-key="${key}" data-d="-1" aria-label="Quitar ${it.n}">−</button><output id="c-${key}">0</output><button type="button" data-key="${key}" data-d="1" aria-label="Agregar ${it.n}">+</button></div></div>`;
+        return `<div class="opt">${thumb}<span class="opt-txt"><b>${it.n}${it.sabores?" · "+v.label:""}</b>${it.lt?` <span class="lt">${it.lt}</span>`:""}${det?`<small>${det}</small>`:""}<span class="opt-p">${it.cotiza&&!v.p?"<small>Por cotizar</small>":fmt(v.p)}${it.u?`<small>/${it.u}</small>`:""}</span></span>${it.u==="kilo" ? `<div class="cant cant-s kg-pick"><output id="c-${key}" hidden>0</output><select data-kgkey="${key}" aria-label="Kilos de ${it.n}"><option value="0">Kilos…</option>${[1,1.5,2,2.5,3,3.5,4,4.5,5].map(k=>`<option value="${k}">${String(k).replace(".5"," ½")} kg</option>`).join("")}</select></div>` : `<div class="cant cant-s"><button type="button" data-key="${key}" data-d="-1" aria-label="Quitar ${it.n}">−</button><output id="c-${key}">0</output><button type="button" data-key="${key}" data-d="1" aria-label="Agregar ${it.n}">+</button></div>`}</div>`;
       }).join("")+`</div>`;
     }
     const filas = variantes(it).map(v=>{
@@ -984,7 +992,8 @@ function lineas(g){
         precioTxt = c ? `${k} kg × $150 = ${fmt(c)}` : (radio("kgq-"+i.id)==="si" && k ? `${k} kg aprox. × $150 (por cotizar)` : "peso por confirmar al recibirlo, $150 el kilo");
         if (i.id==="lechon") precioTxt += ". El cliente trae el lechón listo y limpio, sin vellos";
       }
-      out.push(`• ${q} × ${i.n}${pres}${det} — ${precioTxt}`);
+      if (i.u==="kilo") out.push(`• ${String(q).replace(".5"," ½")} kg de ${i.n} — ${fmt(q*v.p)}`);
+      else out.push(`• ${q} × ${i.n}${pres}${det} — ${precioTxt}`);
     });
   });
   return out;
@@ -1026,7 +1035,11 @@ function mensaje(pant){
   }
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
     if (!n && MENU.individuales.some(it=>piezas(it)>0)) m+=`\n*Guarniciones incluidas:* puré de papa, coditos al pesto y ensalada de col, servidas en cada plato\n`;
-    if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
+    if (n){
+      const det=[];
+      [...MENU.especial,...MENU.principales].forEach(it=>variantes(it).forEach(v=>{ const q=qty(it,v.k); if(q) det.push(`  - ${q} L por ${q>1?q+" × ":""}${it.n}${v.k==="medio"?" (medio)":""}`); }));
+      m+=`\n*Guarniciones incluidas: ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col*\n`+det.join("\n")+"\n";
+    } }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
@@ -1239,9 +1252,10 @@ document.addEventListener("change",e=>{ if (e.target.name==="quiereExtra" && e.t
 
 /* ---------- Refrescar todo ---------- */
 function pintarSuma(){
-  const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0), L=n===1?"1 litro":n+" litros";
-  $("sumaGuar").hidden=!n;
-  $("sumaGuar").innerHTML = n ? `<b class="gi">Guarniciones incluidas en tu pedido</b><span class="gl">Puré de papa <em>${L}</em></span><span class="gl">Coditos al pesto <em>${L}</em></span><span class="gl">Ensalada de col <em>${L}</em></span>` : "";
+  const caja=(id,n)=>{ const L=n===1?"1 litro":n+" litros"; $(id).hidden=!n;
+    $(id).innerHTML = n ? `<b class="gi">Guarniciones incluidas</b><span class="gl">Puré de papa <em>${L}</em></span><span class="gl">Coditos al pesto <em>${L}</em></span><span class="gl">Ensalada de col <em>${L}</em></span><small>1 litro de cada guarnición por cada cena (pieza o medio).</small>` : ""; };
+  caja("sumaGuar", MENU.principales.reduce((a,it)=>a+piezas(it),0));
+  caja("sumaGuarEsp", MENU.especial.reduce((a,it)=>a+piezas(it),0));
   const le=lineas("extras");
   $("mi-extras").innerHTML = le.length ? "<b>Tus guarniciones y extras</b>"+esc(le.join("\n")) : "";
 }
@@ -1301,6 +1315,7 @@ document.addEventListener("change",e=>{
   if (t.id==="fecha") llenarHoras();
   if (t.dataset && t.dataset.chk){ setCant(t.dataset.chk, t.checked?1:0); t.checked = cant[t.dataset.chk]>0; }
   if (t.id==="comprobante") leerComprobante(t.files[0]);
+  if (t.dataset && t.dataset.kgkey){ const v=parseFloat(t.value)||0; setCant(t.dataset.kgkey, v); if (cant[t.dataset.kgkey]!==v) t.value="0"; }
   if (t.id==="provMismo") $("provTelBox").hidden = t.checked;
   if (t.id==="mismo") $("recibeBox").hidden = t.checked;
   if (t.name==="otraReserva"){ $("otraResNota").hidden = !t.checked; $("avisoFin").textContent=""; }
@@ -1443,6 +1458,7 @@ function leerComprobante(f){
 }
 function nuevoPedido(){
   fechasUsadas.push(diaTexto());
+  document.querySelectorAll("select[data-kgkey]").forEach(x=>x.value="0");
   Object.keys(cant).forEach(k=>{ if(cant[k]){ cant[k]=0; const o=$("c-"+k); if(o){ o.textContent=0; const r=o.closest(".opt"); if(r) r.classList.remove("on"); } } });
   document.querySelectorAll(".item.on").forEach(e=>e.classList.remove("on"));
   document.querySelectorAll(".opciones.visible").forEach(e=>e.classList.remove("visible"));
@@ -1554,6 +1570,7 @@ function restaurar(){
     for (const [k,n] of Object.entries(d.cant||{})){
       if (!(k in cant) || !n) continue;
       cant[k]=n; const o=$("c-"+k); if(o){ o.textContent=n; const row=o.closest(".opt"); if(row) row.classList.add("on"); }
+      { const ks=document.querySelector(`select[data-kgkey="${k}"]`); if (ks) ks.value=String(n); }
       const id=k.split("|")[0]; $("i-"+id).classList.add("on"); const op=$("o-"+id); if(op) op.classList.add("visible");
     }
     MENU.especial.filter(it=>it.kilos).forEach(it=>{
