@@ -658,6 +658,8 @@
   </section>
 
   <section class="p8" id="secAyuda" hidden>
+    <h2>¿Te gustaría ayudar donando ropa o algún artículo a quien más lo necesita?</h2>
+    <fieldset class="pills" style="margin-bottom:16px"><div class="fila"><label class="donacion"><input type="checkbox" id="donacion"> <span>🎁 Sí, me gustaría donar</span></label></div></fieldset>
     <h2>¿Necesitas ayuda con algo más?</h2>
     <fieldset class="pills vertical"><legend>Marca lo que necesites</legend><div class="fila">
       <label><input type="checkbox" class="ayuda" value="Envoltura de regalos"> Envoltura de regalos</label>
@@ -672,7 +674,7 @@
       <input type="text" id="ayudaOtro" placeholder="Escribe aquí lo que necesitas">
     </div>
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
-    <fieldset class="pills" style="margin-top:12px"><div class="fila"><label class="donacion"><input type="checkbox" id="donacion"> <span>🎁 ¿Te gustaría hacer alguna donación a quien más lo necesita esta temporada?</span></label></div></fieldset>
+
     <p class="campo" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</p>
     <label class="campo" for="proveedor">Servicio</label>
     <input type="text" id="proveedor" placeholder="Ej. florería, renta de mesas, fotografía (opcional)">
@@ -1071,7 +1073,7 @@ function mensaje(pant){
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
   if (!pant && $("reyes").checked) m+=`\n👑 *Quiero información de Rosca de Reyes.*\n`;
   if (!pant && radio("otraReserva")==="Sí") m+=`\n📅 *Quiero reservar cena para otra fecha.* Te la mando con este mismo número de pedido.\n`;
-  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría hacer una donación a quien más lo necesita esta temporada.*\n`;
+  if (!pant && $("donacion").checked) m+=`\n🎁 *Me gustaría ayudar donando ropa o algún artículo a quien más lo necesita.*\n`;
   if (!pant && ayudaLista().length) m+=`\n*¿Ayuda con algo más?:* ${ayudaLista().join(", ")}\n`;
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
@@ -1537,7 +1539,7 @@ function datosPedido(){
   const grav=[...gravyTexto("principales"),...gravyTexto("especial"),...gravyTexto("individuales")];
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
-    otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:[...ayudaLista(), ...($("donacion").checked?["Quiere hacer una donación"]:[])].join(", "),
+    otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked,
     total:total(), porCotizar:hayLechon(), formaPago:radio("pago")+(otraCant&&!mpPago?" (cantidad diferente)":""), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
