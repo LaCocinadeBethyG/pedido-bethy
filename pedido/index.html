@@ -428,8 +428,8 @@
       <option value="otro">Otra fecha</option>
     </select>
     <div id="otraFecha" hidden>
-      <label class="campo" for="fecha">Elige la fecha en el calendario *</label>
-      <input type="date" id="fecha" min="2026-12-01" max="2027-01-08">
+      <label class="campo" for="fecha">Elige la fecha *</label>
+      <select id="fecha"><option value="">Elige la fecha…</option></select>
     </div>
     <label class="campo" for="hora">Hora de entrega *</label>
     <select id="hora"><option value="">Elige la hora…</option></select>
@@ -1618,7 +1618,14 @@ function restaurar(){
   if (contactoListo && d.pant>0) pantalla(d.pant===4 ? 3 : d.pant);
 }
 
-{ const h=new Date(), f=h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0"); if (f>$("fecha").min) $("fecha").min=f; }
+{ const hoy=new Date(); hoy.setHours(12,0,0,0); const fin=new Date("2027-01-08T12:00"); const op=[];
+  for (let d=new Date(hoy); d<=fin; d.setDate(d.getDate()+1)){
+    const v=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if (v==="2026-12-23") continue;
+    const t=d.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+    op.push(`<option value="${v}">${t.charAt(0).toUpperCase()+t.slice(1)}</option>`);
+  }
+  $("fecha").insertAdjacentHTML("beforeend", op.join("")); }
 llenarHoras();
 pantalla(0);
 restaurar();
