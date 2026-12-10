@@ -411,20 +411,12 @@
     <h3>Día y hora para recoger</h3>
     <label class="campo" for="dia" style="margin-top:0">Día de entrega *</label>
     <select id="dia">
-      <option value="">Elige…</option>
-      <option>23 de diciembre</option>
-      <option>25 de diciembre</option>
-      <option>30 de diciembre</option>
-      <option>31 de diciembre (Fin de año)</option>
-      <option>1 de enero</option>
-      <option>4 de enero (Rosca de Reyes)</option>
-      <option>5 de enero (Rosca de Reyes)</option>
-      <option>6 de enero (Rosca de Reyes)</option>
+      <option selected>23 de diciembre</option>
       <option value="otro">Otra fecha</option>
     </select>
     <div id="otraFecha" hidden>
       <label class="campo" for="fecha">Elige la fecha en el calendario *</label>
-      <input type="date" id="fecha" min="2026-12-01" max="2027-01-31">
+      <input type="date" id="fecha" min="2026-12-01" max="2027-01-08">
     </div>
     <label class="campo" for="hora">Hora de entrega *</label>
     <select id="hora"><option value="">Elige la hora…</option></select>
@@ -1465,7 +1457,7 @@ function nuevoPedido(){
   { const mp=document.querySelector('input[name="pago"][value="Tarjeta con Mercado Pago"]'); mp.checked=true; $("pagoMP").hidden=false; }
   pagoAcordado=false; comprobante=null; mpPago=null; mpFallo=false; $("comprobante").value=""; $("mpEstado").hidden=true;
   document.querySelectorAll(".ayuda").forEach(e=>e.checked=false); $("ayudaOtroBox").hidden=true;
-  $("dia").value=""; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden=true;
+  $("dia").value = fechasUsadas.includes("23 de diciembre") ? "otro" : "23 de diciembre"; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden = $("dia").value!=="otro";
   marcarFechasUsadas(); llenarHoras();
   preguntadoInd=false; volverAPre=false;
   $("notaSegundo").hidden=false;
@@ -1589,6 +1581,7 @@ function restaurar(){
   if (contactoListo && d.pant>0) pantalla(d.pant===4 ? 3 : d.pant);
 }
 
+{ const h=new Date(), f=h.getFullYear()+"-"+String(h.getMonth()+1).padStart(2,"0")+"-"+String(h.getDate()).padStart(2,"0"); if (f>$("fecha").min) $("fecha").min=f; }
 llenarHoras();
 pantalla(0);
 restaurar();
