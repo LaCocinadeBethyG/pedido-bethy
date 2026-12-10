@@ -329,6 +329,7 @@
   .opc-chk input:checked + .chk{background:var(--wa);border-color:var(--wa)}
   .opc-chk input:checked + .chk::after{content:"";position:absolute;left:6px;top:1px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
   .elige-tit small{font-size:14px;font-weight:600;color:var(--gris)}
+  .guarda-comp{margin-top:8px;background:#f4f7ff;border-radius:8px;padding:8px 10px;color:#2a3d66}
   .rosca-msg{background:#fff6dc;border:1px solid #e3c27a;border-radius:10px;padding:10px 12px;color:#6b4a12;font-weight:700;margin:10px 0}
   .mapa-box iframe{width:100%;height:190px;border:0;border-radius:10px;display:block}
   .mapa-liga{display:inline-block;margin:6px 0 4px;font-size:14px;color:#0b6bcb}
@@ -602,6 +603,7 @@
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <p class="nota" id="mpNota" style="margin-top:8px">Al recibir tu pedido te enviamos por WhatsApp el enlace de Mercado Pago para pagar tu anticipo con tarjeta de débito o crédito.</p>
+      <p class="nota guarda-comp">💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
     </div>
     <div id="pagoAcuerdo" class="panel" hidden>
       <p class="nota" style="font-size:16px">🏦 Esta opción requiere que salgas del formulario, hagas tu pago en tu banco y regreses a subir el comprobante. <b>¿Estás de acuerdo?</b></p>
@@ -613,7 +615,7 @@
     <p class="nota" id="mpCambio" style="color:#16803f;font-weight:700" hidden>Ok, aquí está tu opción de Mercado Pago: paga con tarjeta.</p>
     <div id="compBox" class="panel" hidden>
       <p class="nota">Tu pedido queda guardado en este teléfono. Haz tu pago y regresa a esta página para subir tu comprobante.</p>
-      <label class="campo" for="comprobante">Sube tu comprobante (foto o PDF) *</label>
+      <label class="campo" for="comprobante">Sube tu comprobante (foto o PDF)</label>
       <input type="file" id="comprobante" accept="image/*,application/pdf">
       <p class="nota" id="compOk" style="color:#16803f;font-weight:700" hidden></p>
     </div>
@@ -666,7 +668,7 @@
     <input type="checkbox" id="anioNuevo" hidden>
     <p class="aviso-paso" id="avisoFin"></p>
     <p class="rosca-msg" id="graciasRosca" hidden>👑 Despreocúpate, nosotros el día primero te recordamos para que hagas tu pedido de la deliciosísima Rosca de Reyes.</p>
-    <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba y, si pagaste en tu banco, también puedes adjuntar tu comprobante en ese mismo chat.</p>
+    <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba. <b>Guarda tu comprobante de pago</b>; si no pudiste subirlo, mándalo en ese mismo chat de WhatsApp.</p>
   </section>
 
   <footer>
@@ -1020,6 +1022,7 @@ function pagoTexto(){
   let t=`\n*Forma de pago:* ${f}\n`;
   if (f==="Tarjeta con Mercado Pago" && mpPago) t+=`✅ *Anticipo pagado con Mercado Pago:* ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id})\n`;
   else if (comprobante) t+=`✅ *Ya pagué mi anticipo* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
+  else t+=`✅ *Ya pagué mi anticipo.* Te mando mi comprobante en este chat.\n`;
   return t;
 }
 const espFinActivo = () => $("espFin").checked && !$("espFinBox").hidden;
@@ -1363,7 +1366,6 @@ function enviarFinal(){
   if (!radio("pago")){ $("avisoFin").textContent="Falta: elige cómo vas a pagar tu anticipo."; $("secPago").scrollIntoView({behavior:"smooth"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !pagoAcordado){ $("avisoFin").textContent="Falta: dinos si estás de acuerdo con pagar en tu banco."; $("pagoAcuerdo").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (radio("pago")==="Tarjeta con Mercado Pago" && mpAuto() && !mpPago){ $("avisoFin").textContent="Falta: paga tu anticipo con el botón azul de Mercado Pago."; $("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}); return; }
-  if (!comprobante && !(radio("pago")==="Tarjeta con Mercado Pago" && mpPago)){ $("avisoFin").textContent="Falta: sube tu comprobante de pago."; $("compBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
