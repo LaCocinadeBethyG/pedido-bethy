@@ -622,7 +622,7 @@
       <p class="nota" style="margin-top:8px">Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
     </div>
     <div id="pagoMP" class="panel">
-      <p class="nota" id="mpNota" style="margin:0 0 8px"></p>
+      <p class="nota" id="mpNota" hidden></p>
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <button type="button" class="link-otra" id="otraCantBtn">¿Quisieras pagar una cantidad diferente?</button>
@@ -1328,7 +1328,7 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">Toca el botón para pagar con tarjeta de débito o crédito.</small>` : ""; }
   guardarPronto();
   pintarSuma();
   $("folio").textContent=folio();
@@ -1461,7 +1461,7 @@ function pintarMP(){
   if (mpPago){ b.hidden=true; n.innerHTML=""; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ Pago aprobado por Mercado Pago: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}). Ya puedes enviar tu pedido.`; return; }
   b.hidden=false;
-  n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón para pagar con tarjeta de débito o crédito.`;
+  n.innerHTML="";
   if (mpAuto()){ b.removeAttribute("target"); b.href="#"; }
   else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; }
   $("guardaComp").hidden = !(mpFallo||otraCant); $("compBox").hidden = !(mpFallo||otraCant);
