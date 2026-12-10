@@ -189,6 +189,13 @@
   .suma-guar .gi{display:block;color:var(--rojo);font-weight:800;font-size:16px;margin-bottom:4px}
   .suma-guar .gl{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px dashed #b9d3a3;color:var(--tinta);font-size:15px}
   .suma-guar .gl em{font-style:normal;font-weight:800;color:var(--rojo-osc)}
+  .guar-ind{margin:6px 0 10px}
+  .guar-ind .gi{font-size:14px!important}
+  .gfila{display:flex;gap:6px;flex-wrap:nowrap}
+  .gfila span{flex:1 1 0;min-width:0;text-align:center;background:#fff;border:1px solid #b9d3a3;border-radius:8px;padding:6px 3px;font-size:12.5px;font-weight:700;color:var(--tinta);line-height:1.2}
+  .fila-reyes{flex-wrap:nowrap!important;gap:6px!important}
+  .fila-reyes label{padding:8px 8px!important;font-size:13px!important;white-space:nowrap;gap:5px!important}
+  .fila-reyes label:last-child{flex:1 1 0;min-width:0;white-space:normal;line-height:1.2}
   .suma-guar small{display:block;margin-top:4px;font-size:13px}
   .extras-inline{margin-top:14px;border-top:2px dashed var(--linea);padding-top:12px}
   .extras-inline h3{margin:0 0 4px;color:var(--rojo)}
@@ -278,6 +285,7 @@
   @media(min-width:768px){ .dos-col{grid-template-columns:1fr 1fr;align-items:start} }
   .notas-entrega{margin:0 0 14px}
   .oculto{display:none!important}
+  .fin-pie{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;margin-top:0!important}
   .anticipo{font-size:18px;font-weight:800;color:#16803f;margin:4px 0 10px}
   .enviar{font-size:15px;line-height:1.15;text-align:left}
   .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -460,6 +468,7 @@
   <section class="paso pa tipo" data-paso="individuales">
     <h2>Porción individual</h2>
     <label class="campo" for="selInd" style="margin-top:0">Elige tu platillo</label>
+    <div class="suma-guar guar-ind"><b class="gi">Guarniciones incluidas en tu pedido · 1 L de cada una</b><div class="gfila"><span>Puré de papa</span><span>Coditos al pesto</span><span>Ensalada de col</span></div></div>
     <select id="selInd" class="sel-plato" data-grupo="individuales"></select>
     <div id="individuales" class="dd"></div>
     <div class="gravy-box" id="gbox-individuales" hidden>
@@ -517,16 +526,20 @@
     <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
     <h2>📝 Tu pedido</h2>
     <div id="resumenTexto" class="resumen-final"></div>
+    <div class="obs-fin">
+    <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
+    <p class="nota">Cuéntanos si alguien tiene alergias, si vas a mandar un Uber por tu pedido o si quieres que te recomendemos un repartidor.</p>
+    <textarea id="obs" placeholder="Escribe aquí…"></textarea>
+  </div>
   </section>
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
+    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <p class="anticipo" id="montoAnticipo"></p>
     <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido. A continuación, las opciones para pagar tu anticipo del 50%.</p>
-    <fieldset class="pills"><legend>¿Cómo quieres pagar? (elige uno)</legend><div class="fila">
-      <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago"> 💳 Tarjeta con Mercado Pago</label>
-      <label><input type="radio" name="pago" value="Transferencia o depósito"> Transferencia o depósito</label>
-      <label><input type="radio" name="pago" value="DiMo"> DiMo (al celular)</label>
+    <fieldset class="pills"><div class="fila">
+      <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
 
     <div id="pagoTrans" class="panel" hidden>
@@ -542,7 +555,7 @@
       <div class="cuenta"><div><b>DiMo: envía tu pago desde la app de tu banco al celular</b><span>618 170 8511</span></div><button type="button" class="copiar" data-n="6181708511">Copiar</button></div>
       <p class="nota" style="margin-top:8px">Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
     </div>
-    <div id="pagoMP" class="panel" hidden>
+    <div id="pagoMP" class="panel">
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar anticipo con Mercado Pago</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <p class="nota" id="mpNota" style="margin-top:8px">Al recibir tu pedido te enviamos por WhatsApp el enlace de Mercado Pago para pagar tu anticipo con tarjeta de débito o crédito.</p>
@@ -563,6 +576,29 @@
     </div>
   </section>
 
+  <section class="reyes p8" hidden>
+    <h2>¿Quisieras reservar cena para alguna otra fecha?</h2>
+    <fieldset class="pills"><div class="fila fila-reyes">
+      <label><input type="radio" name="otraReserva" value="Sí"> Sí</label>
+      <label><input type="radio" name="otraReserva" value="No"> No</label>
+      <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
+    </div></fieldset>
+    <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
+    <div id="espFinBox" style="margin-top:16px">
+      <h2>¿Quisieras reservar cena especial?</h2>
+      <p class="nota" style="margin:0 0 6px">En caso de que te lo hayas perdido, también puedes reservar cena especial: lechón, pavipollo u otras proteínas, con cotización por kilo.</p>
+      <fieldset class="pills vertical"><div class="fila">
+        <label><input type="checkbox" id="espFin"> <span>Quiero reservar una <b>cena especial</b></span></label>
+      </div></fieldset>
+      <div id="espFinDet" hidden style="margin-top:10px">
+        <label class="campo" for="espFinProt">¿Qué proteína? *</label>
+        <select id="espFinProt"><option value="">Elige…</option><option>Lechón</option><option>Pavipollo</option><option>Pierna</option><option>Pavo</option><option>Otra proteína</option></select>
+        <label class="campo" for="espFinFecha" style="margin-top:8px">¿Para qué fecha? *</label>
+        <select id="espFinFecha"><option value="">Elige…</option><option>23 de diciembre</option><option>25 de diciembre</option><option>30 de diciembre</option><option>31 de diciembre (Fin de año)</option><option>1 de enero</option><option>Otra fecha (la platico con Bethy)</option></select>
+      </div>
+    </div>
+  </section>
+
   <section class="p8" id="secAyuda" hidden>
     <h2>¿Necesitas ayuda con algo más?</h2>
     <fieldset class="pills vertical"><legend>Marca lo que necesites</legend><div class="fila">
@@ -578,34 +614,7 @@
     </div>
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
   </section>
-  <section class="reyes p8" hidden>
-    <h2>¿Quisieras reservar cena para alguna otra fecha?</h2>
-    <fieldset class="pills"><div class="fila">
-      <label><input type="radio" name="otraReserva" value="Sí"> Sí</label>
-      <label><input type="radio" name="otraReserva" value="No"> No</label>
-    </div></fieldset>
-    <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
-    <fieldset class="pills vertical" style="margin-top:12px"><div class="fila">
-      <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
-    </div></fieldset>
-    <div id="espFinBox" style="margin-top:12px">
-      <p class="nota" style="margin:0 0 6px">En caso de que te lo hayas perdido, también puedes reservar una <b>cena especial</b>: lechón, pavipollo u otras proteínas, con cotización por kilo.</p>
-      <fieldset class="pills vertical"><div class="fila">
-        <label><input type="checkbox" id="espFin"> <span>Quiero reservar una <b>cena especial</b></span></label>
-      </div></fieldset>
-      <div id="espFinDet" hidden style="margin-top:10px">
-        <label class="campo" for="espFinProt">¿Qué proteína? *</label>
-        <select id="espFinProt"><option value="">Elige…</option><option>Lechón</option><option>Pavipollo</option><option>Pierna</option><option>Pavo</option><option>Otra proteína</option></select>
-        <label class="campo" for="espFinFecha" style="margin-top:8px">¿Para qué fecha? *</label>
-        <select id="espFinFecha"><option value="">Elige…</option><option>23 de diciembre</option><option>25 de diciembre</option><option>30 de diciembre</option><option>31 de diciembre (Fin de año)</option><option>1 de enero</option><option>Otra fecha (la platico con Bethy)</option></select>
-      </div>
-    </div>
-    <div class="obs-fin">
-    <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
-    <p class="nota">Cuéntanos si alguien tiene alergias, si vas a mandar un Uber por tu pedido o si quieres que te recomendemos un repartidor.</p>
-    <textarea id="obs" placeholder="Escribe aquí…"></textarea>
-  </div>
-    <div class="aviso-item" style="margin-top:16px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito del 100% o del 50%. <b>Sin depósito no hay reservación.</b></div>
+  <section class="p8 fin-pie" hidden>
     <input type="checkbox" id="anioNuevo" hidden>
     <p class="aviso-paso" id="avisoFin"></p>
     <p class="gracias" id="graciasFin" hidden>¡Gracias! Tu pedido se abrió en WhatsApp. Solo toca enviar ahí para que Bethy lo reciba y, si pagaste en tu banco, también puedes adjuntar tu comprobante en ese mismo chat.</p>
@@ -941,6 +950,7 @@ function pagoTexto(){
   return t;
 }
 const espFinActivo = () => $("espFin").checked && !$("espFinBox").hidden;
+const depRojo = h => h.replace(/<b>Depósito para apartar \(50%\):\s*/g,'<b style="color:var(--rojo)">Depósito para apartar (50%):</b> <b style="color:#1a1a1a">');
 function mensaje(pant){
   let m=(pant?"":`Hola Bethy, esta es mi confirmación de orden.\n\n`)+`🎄 *ORDEN ${folio()} – La NUEVA cocina de Bethy*\n\n*Nombre:* ${val("nombre")}\n*Tel:* ${val("tel")}\n*Entrega:* ${diaTexto()}, ${val("hora")} hrs\n*Recoge en:* La Cocina de Bethy, Cerro del Consuelo #104\n*Quién recoge:* ${recibe()}\n`;
   for (const g of Object.keys(MENU)){
@@ -951,6 +961,7 @@ function mensaje(pant){
     if (g==="individuales") m+=`*Gravy:*\n`+gravyTexto("individuales").map(x=>"  - "+x).join("\n")+"\n";
   }
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
+    if (!n && MENU.individuales.some(it=>piezas(it)>0)) m+=`\n*Guarniciones incluidas:* 1 L de puré de papa, 1 L de coditos al pesto y 1 L de ensalada de col\n`;
     if (n) m+=`\n*Guarniciones incluidas (${n} ${n===1?"cena":"cenas"}):* ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col\n`; }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
@@ -1147,7 +1158,7 @@ document.addEventListener("change",e=>{ if (e.target.name==="quiereExtra" && e.t
 function pintarSuma(){
   const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0), L=n===1?"1 litro":n+" litros";
   $("sumaGuar").hidden=!n;
-  $("sumaGuar").innerHTML = n ? `<b class="gi">Guarniciones incluidas en tu pedido</b><span class="gl">Puré de papa <em>${L}</em></span><span class="gl">Coditos al pesto <em>${L}</em></span><span class="gl">Ensalada de col <em>${L}</em></span><small>1 litro de cada guarnición por cada cena (pieza o medio) · ${n} ${n===1?"cena":"cenas"}.</small>` : "";
+  $("sumaGuar").innerHTML = n ? `<b class="gi">Guarniciones incluidas en tu pedido</b><span class="gl">Puré de papa <em>${L}</em></span><span class="gl">Coditos al pesto <em>${L}</em></span><span class="gl">Ensalada de col <em>${L}</em></span>` : "";
   const le=lineas("extras");
   $("mi-extras").innerHTML = le.length ? "<b>Tus guarniciones y extras</b>"+esc(le.join("\n")) : "";
 }
@@ -1163,7 +1174,7 @@ function actualizar(){
   const tienePostre=MENU.postres.some(i=>piezas(i)>0);
   $("sugerencia").classList.toggle("visible", pantallaActual===3 && tieneCena && !tienePostre && !sugCerrada && activo==="postres");
   PASOS.forEach(p=>{ p.querySelector(".resumen").textContent=resumenDe(p.dataset.paso); });
-  $("resumenTexto").innerHTML = esc(mensaje(true)).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
+  $("resumenTexto").innerHTML = depRojo(esc(mensaje(true)).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
   $("ayudaNota").hidden = !ayudaLista().length;
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
@@ -1243,7 +1254,7 @@ $("enviar").addEventListener("click",()=>{
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
-  $("confirmaTexto").innerHTML = esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>");
+  $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
   document.querySelector('.mod-link[data-mod="2"]').textContent = tipoElegido==="individuales" ? "🍽️ Tu porción individual" : "🍽️ Tu cena";
   $("modifLinks").hidden=true; $("confirmaModal").hidden=false;
 });
@@ -1342,7 +1353,8 @@ function nuevoPedido(){
   ["quiereFam","quiereEsp","reyes","espFin"].forEach(id=>$(id).checked=false); $("espFinDet").hidden=true; $("espFinProt").value=""; $("espFinFecha").value="";
   $("famCont").hidden=true; $("espCont").hidden=true;
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
-  ["pagoTrans","pagoDimo","pagoMP","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
+  ["pagoTrans","pagoDimo","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
+  { const mp=document.querySelector('input[name="pago"][value="Tarjeta con Mercado Pago"]'); mp.checked=true; $("pagoMP").hidden=false; }
   pagoAcordado=false; comprobante=null; mpPago=null; mpFallo=false; $("comprobante").value=""; $("mpEstado").hidden=true;
   document.querySelectorAll(".ayuda").forEach(e=>e.checked=false); $("ayudaOtroBox").hidden=true;
   $("dia").value=""; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden=true;
