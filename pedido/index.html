@@ -798,7 +798,7 @@ const MENU = {
   postres:[
     {id:"fruitcake", n:"Fruit cake envinado con amaretto", d:"Forrado con pasta de almendra · fruta seca variada", p:450, u:"kilo", rp:"10–12 rebanadas por kilo", img:"fruitcake"},
     {id:"tronco", n:"Tronco de Navidad", d:"Relleno de fresas con crema, cubierto de chocolate", p:450, rp:"10–12 rebanadas", img:"tronco"},
-    {id:"bisquetsP", n:"Bisquets de mantequilla", d:"1 docena (12 piezas) · ¡son lo máximo!", p:175, rp:"12 personas", img:"bisquets"},
+    {id:"bisquetsP", n:"Bisquets de mantequilla", d:"¡Son lo máximo!", p:175, pm:90, doc:true, rp:"12 personas", img:"bisquets"},
     {id:"reposteria", n:"Repostería fina de mantequilla surtida", d:"", p:550, u:"kilo"}
   ]
 };
@@ -807,6 +807,7 @@ const SUGERIDOS = ["tronco","fruitcake"];
 const TIT = {principales:"CENAS",especial:"CENA ESPECIAL",individuales:"PORCIONES INDIVIDUALES",extras:"GUARNICIONES EXTRAS",postres:"POSTRES"};
 
 const $ = id => document.getElementById(id);
+const kgTxt = k => k===0.5 ? "½" : String(k).replace(".5"," ½");
 const fmt = n => "$" + n.toLocaleString("es-MX");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const val = id => $(id).value.trim();
@@ -817,6 +818,7 @@ const cant = {}, sel = {}, gravySel = {};
 
 function variantes(it){
   if (it.sabores) return it.sabores.map(s=>({k:s, label:s, p:it.p}));
+  if (it.doc) return [{k:"u", label:"1 docena (12 piezas)", p:it.p, r:"12 personas"}, {k:"media", label:"½ docena (6 piezas)", p:it.pm, r:"6 personas"}];
   if (it.m != null) return [{k:"pza", label:"1 pieza", p:it.p, r:it.rp}, {k:"medio", label:"Medio", p:it.m, r:it.rm, nota:"Sujeto a disponibilidad"}];
   return [{k:"u", label:it.u?"Por "+it.u:"", p:it.p, r:it.rp}];
 }
@@ -833,8 +835,8 @@ for (const [g, items] of Object.entries(MENU)){
       const thumb = it.img ? `<img class="mini" src="${FOTOS[it.img]}" alt="" loading="lazy">` : `<span class="mini sin">🍽️</span>`;
       return `<div class="item-l" id="i-${it.id}">`+variantes(it).map(v=>{
         const key=it.id+"|"+v.k; cant[key]=0;
-        const det=[it.sabores?"":it.d, it.rp?"Alcanza para "+it.rp:""].filter(Boolean).join(" · ");
-        return `<div class="opt">${thumb}<span class="opt-txt"><b>${it.n}${it.sabores?" · "+v.label:""}</b>${it.lt?` <span class="lt">${it.lt}</span>`:""}${det?`<small>${det}</small>`:""}<span class="opt-p">${it.cotiza&&!v.p?"<small>Por cotizar</small>":fmt(v.p)}${it.u?`<small>/${it.u}</small>`:""}</span></span>${it.u==="kilo" ? `<div class="cant cant-s kg-pick"><output id="c-${key}" hidden>0</output><select data-kgkey="${key}" aria-label="Kilos de ${it.n}"><option value="0">Kilos…</option>${[1,1.5,2,2.5,3,3.5,4,4.5,5].map(k=>`<option value="${k}">${String(k).replace(".5"," ½")} kg</option>`).join("")}</select></div>` : `<div class="cant cant-s"><button type="button" data-key="${key}" data-d="-1" aria-label="Quitar ${it.n}">−</button><output id="c-${key}">0</output><button type="button" data-key="${key}" data-d="1" aria-label="Agregar ${it.n}">+</button></div>`}</div>`;
+        const det=[it.sabores?"":it.d, it.doc?"Alcanza para "+v.r:(it.rp?"Alcanza para "+it.rp:"")].filter(Boolean).join(" · ");
+        return `<div class="opt">${thumb}<span class="opt-txt"><b>${it.n}${(it.sabores||it.doc)?" · "+v.label:""}</b>${it.lt?` <span class="lt">${it.lt}</span>`:""}${det?`<small>${det}</small>`:""}<span class="opt-p">${it.cotiza&&!v.p?"<small>Por cotizar</small>":fmt(v.p)}${it.u?`<small>/${it.u}</small>`:""}</span></span>${it.u==="kilo" ? `<div class="cant cant-s kg-pick"><output id="c-${key}" hidden>0</output><select data-kgkey="${key}" aria-label="Kilos de ${it.n}"><option value="0">Kilos…</option>${(it.id==="reposteria"?[0.5,1,1.5,2,2.5,3,3.5,4,4.5,5]:[1,1.5,2,2.5,3,3.5,4,4.5,5]).map(k=>`<option value="${k}">${kgTxt(k)} kg</option>`).join("")}</select></div>` : `<div class="cant cant-s"><button type="button" data-key="${key}" data-d="-1" aria-label="Quitar ${it.n}">−</button><output id="c-${key}">0</output><button type="button" data-key="${key}" data-d="1" aria-label="Agregar ${it.n}">+</button></div>`}</div>`;
       }).join("")+`</div>`;
     }
     const filas = variantes(it).map(v=>{
@@ -996,7 +998,7 @@ function lineas(g){
   MENU[g].filter(i=>piezas(i)>0).forEach(i=>{
     variantes(i).forEach(v=>{
       const q=qty(i,v.k); if(!q) return;
-      const pres = i.sabores ? ` ${v.k} (½ lt)` : v.k==="medio" ? " (medio, sujeto a disponibilidad)" : v.k==="pza" ? " (1 pieza)" : i.u ? ` (${q===1?i.u:i.u+"s"})` : i.lt==="1 LT" ? " (1 lt)" : i.lt==="½ LT" ? " (½ lt)" : "";
+      const pres = i.doc ? (v.k==="media" ? " (½ docena)" : " (1 docena)") : i.sabores ? ` ${v.k} (½ lt)` : v.k==="medio" ? " (medio, sujeto a disponibilidad)" : v.k==="pza" ? " (1 pieza)" : i.u ? ` (${q===1?i.u:i.u+"s"})` : i.lt==="1 LT" ? " (1 lt)" : i.lt==="½ LT" ? " (½ lt)" : "";
       const ex=sel[i.id].extra, det = ex ? ` – ${i.extra.label.toLowerCase()}: ${ex==="Otro" ? (val("otroProt")||"otra (sin especificar)") : ex.toLowerCase()}` : "";
       let precioTxt = i.cotiza ? i.msg : fmt(q*v.p);
       if (i.kilos){
@@ -1004,7 +1006,7 @@ function lineas(g){
         precioTxt = c ? `${k} kg × $150 = ${fmt(c)}` : (radio("kgq-"+i.id)==="si" && k ? `${k} kg aprox. × $150 (por cotizar)` : "peso por confirmar al recibirlo, $150 el kilo");
         if (i.id==="lechon") precioTxt += ". El cliente trae el lechón listo y limpio, sin vellos";
       }
-      if (i.u==="kilo") out.push(`• ${String(q).replace(".5"," ½")} kg de ${i.n} — ${fmt(q*v.p)}`);
+      if (i.u==="kilo") out.push(`• ${kgTxt(q)} kg de ${i.n} — ${fmt(q*v.p)}`);
       else out.push(`• ${q} × ${i.n}${pres}${det} — ${precioTxt}`);
     });
   });
