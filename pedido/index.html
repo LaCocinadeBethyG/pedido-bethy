@@ -1238,7 +1238,17 @@ function mostrarFalta(){
 $("avanzar").addEventListener("click",()=>{ $("navAdelante").click(); mostrarFalta(); });
 $("enviar").addEventListener("click",mostrarFalta);
 document.addEventListener("change",()=>{ if ($("faltaBarra").textContent) $("faltaBarra").textContent=""; },true);
+var modoEdicion=false;
+function esGuardar(){ const n=pantallaActual; return modoEdicion && (n===0||n===3||n===5||n===7||(n===2 && !siguienteTipo(tipoElegido))); }
+function guardarEdicion(){
+  const n=pantallaActual;
+  if (n===0){ const f=faltaDatos(); if (f.length){ $("avisoPortada").textContent="Falta: "+f.join(", ")+"."; return; } $("avisoPortada").textContent=""; }
+  if (n===2){ const p=PASOS.find(x=>x.dataset.paso===tipoElegido), f=faltaEn(tipoElegido), av=p.querySelector(".aviso-paso");
+    if (f.length){ av.textContent="Falta: "+f.join(", ")+"."; if (f.some(x=>x.includes("gravy"))){ marcarGravy=true; pintarGravy(); } return; } av.textContent=""; }
+  modoEdicion=false; pantalla(8); setTimeout(()=>$("enviar").click(), 150);
+}
 $("navAdelante").addEventListener("click",()=>{
+  if (esGuardar()){ guardarEdicion(); return; }
   const n=pantallaActual;
   if (n===0) $("entrar").click();
   else if (n===1) empezarTipos();
@@ -1311,7 +1321,8 @@ function actualizar(){
   $("ayudaNota").hidden = !ayudaLista().length;
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
-  $("avanzar").textContent = pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
+  if (pantallaActual===8) modoEdicion=false;
+  $("avanzar").textContent = esGuardar() ? "Guardar cambios ✓" : pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
   $("enviar").hidden = pantallaActual!==8; $("avanzar").hidden = pantallaActual===8 || (pantallaActual===1 && !tiposMarcados().length);
   $("totArriba").textContent = hayPedido() ? "Total: "+fmt(total())+(hayLechon()?" +":"") : "";
   if (!f.length) $("aviso").textContent="";
@@ -1411,7 +1422,7 @@ function enviarFinal(){
 $("confirmaVolver").addEventListener("click",()=>{ $("modifLinks").hidden=false; $("modifLinks").scrollIntoView({behavior:"smooth",block:"nearest"}); });
 document.querySelectorAll(".mod-link").forEach(b=>b.addEventListener("click",()=>{
   $("confirmaModal").hidden=true; $("modifLinks").hidden=true;
-  const n=+b.dataset.mod; if (n===2) pantalla(1); else if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
+  const n=+b.dataset.mod; modoEdicion = n!==8; if (n===2) pantalla(1); else if (n!==8) pantalla(n); else window.scrollTo({top:0,behavior:"smooth"});
 }));
 $("confirmaOk").addEventListener("click",()=>{
   $("confirmaModal").hidden=true;
