@@ -340,6 +340,11 @@
   #secAyuda .pills.vertical .fila{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   #secAyuda .pills.vertical label{margin:0}
   .donacion{white-space:normal;line-height:1.3}
+  .grupo-ayuda>summary{list-style:none;cursor:pointer;position:relative;padding-right:36px}
+  .grupo-ayuda>summary::-webkit-details-marker{display:none}
+  .grupo-ayuda>summary h2{margin:0}
+  .grupo-ayuda>summary::after{content:"＋";position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--wa);font-size:24px;font-weight:800}
+  .grupo-ayuda[open]>summary::after{content:"－"}
   .opc-q{border:1.5px solid var(--linea);border-radius:12px;margin-top:10px;background:#fff}
   .opc-q summary{list-style:none;cursor:pointer;padding:12px 40px 12px 14px;font-weight:800;color:var(--rojo-osc);font-size:15.5px;line-height:1.3;position:relative}
   .opc-q summary::-webkit-details-marker{display:none}
@@ -668,8 +673,8 @@
   </section>
 
   <section class="p8" id="secAyuda" hidden>
-    <h2>🎄 Hagamos una maravillosa festividad en comunidad 🎁</h2>
-    <p class="nota" style="margin:0 0 8px">Toca una pregunta para abrirla.</p>
+    <details class="grupo-ayuda" id="grupoAyuda">
+    <summary><h2>🎄 Toca las opciones para hacer una maravillosa comunidad 🎁</h2></summary>
     <details class="opc-q">
       <summary>¿Necesitas ayuda con algo más para tus festividades?</summary>
       <div class="opc-cuerpo">
@@ -711,6 +716,7 @@
       <textarea id="donacionTxt" placeholder="¿Qué te gustaría donar? (artículo, cantidad, si es nuevo o usado…)"></textarea>
     </div>
       </div>
+    </details>
     </details>
   </section>
   <section class="p8 fin-pie" hidden>
