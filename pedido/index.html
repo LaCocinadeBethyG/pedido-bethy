@@ -544,6 +544,7 @@
     </div>
     <div id="pagoMP" class="panel" hidden>
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar anticipo con Mercado Pago</a>
+      <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <p class="nota" id="mpNota" style="margin-top:8px">Al recibir tu pedido te enviamos por WhatsApp el enlace de Mercado Pago para pagar tu anticipo con tarjeta de débito o crédito.</p>
     </div>
     <div id="pagoAcuerdo" class="panel" hidden>
@@ -935,7 +936,8 @@ function faltaTodo(){
 function pagoTexto(){
   const f=radio("pago"); if(!f) return "";
   let t=`\n*Forma de pago:* ${f}\n`;
-  if (comprobante) t+=`✅ *Ya pagué mi anticipo* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
+  if (f==="Tarjeta con Mercado Pago" && mpPago) t+=`✅ *Anticipo pagado con Mercado Pago:* ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id})\n`;
+  else if (comprobante) t+=`✅ *Ya pagué mi anticipo* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
   return t;
 }
 const espFinActivo = () => $("espFin").checked && !$("espFinBox").hidden;
@@ -1150,7 +1152,7 @@ function pintarSuma(){
   $("mi-extras").innerHTML = le.length ? "<b>Tus guarniciones y extras</b>"+esc(le.join("\n")) : "";
 }
 function actualizar(){
-  if (MP_LINK && $("mpNota")){ $("mpBtn").href=MP_LINK; $("mpBtn").hidden=false; $("mpNota").innerHTML=`Se abre Mercado Pago en otra pestaña. Escribe la cantidad de tu anticipo, <b>${fmt(Math.round(total()/2))}</b>, y paga con tarjeta de débito o crédito. Luego regresa aquí y sube tu comprobante.`; }
+  pintarMP();
   { const b=$("espFinBox"); if(b) b.hidden = MENU.especial.some(it=>piezas(it)>0); }
   { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(Math.round(total()/2))}${hayLechon()?" + 50% de lo que está por cotizar":""}` : ""; }
   guardarPronto();
@@ -1216,8 +1218,8 @@ document.addEventListener("change",e=>{
     $("pagoTrans").hidden = true; $("pagoDimo").hidden = true; $("compBox").hidden = true;
     $("pagoMP").hidden = fuera;
     $("avisoFin").textContent="";
-    if (MP_LINK){ $("mpBtn").href=MP_LINK; $("mpBtn").hidden=false; $("mpNota").innerHTML=`Se abre Mercado Pago en otra pestaña. Escribe la cantidad de tu anticipo, <b>${fmt(Math.round(total()/2))}</b>, y paga con tarjeta de débito o crédito. Luego regresa aquí y sube tu comprobante.`; }
-    if (!fuera) $("compBox").hidden=false;
+    pintarMP();
+    if (!fuera) $("compBox").hidden = mpAuto();
   }
   actualizar();
 });
@@ -1236,7 +1238,8 @@ $("enviar").addEventListener("click",()=>{
   if (pantallaActual!==8){ $("aviso").textContent=""; pantalla(8); return; }
   if (!radio("pago")){ $("avisoFin").textContent="Falta: elige cómo vas a pagar tu anticipo."; $("secPago").scrollIntoView({behavior:"smooth"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !pagoAcordado){ $("avisoFin").textContent="Falta: dinos si estás de acuerdo con pagar en tu banco."; $("pagoAcuerdo").scrollIntoView({behavior:"smooth",block:"center"}); return; }
-  if (!comprobante){ $("avisoFin").textContent="Falta: sube tu comprobante de pago."; $("compBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if (radio("pago")==="Tarjeta con Mercado Pago" && mpAuto() && !mpPago){ $("avisoFin").textContent="Falta: paga tu anticipo con el botón azul de Mercado Pago."; $("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if (!comprobante && !(radio("pago")==="Tarjeta con Mercado Pago" && mpPago)){ $("avisoFin").textContent="Falta: sube tu comprobante de pago."; $("compBox").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (!radio("otraReserva")){ $("avisoFin").textContent="Falta: dinos si quieres reservar cena para otra fecha."; return; }
   $("avisoFin").textContent="";
@@ -1257,7 +1260,51 @@ $("confirmaOk").addEventListener("click",()=>{
   else { borrarGuardado(); $("graciasFin").hidden=false; }
 });
 var fechasUsadas=[];
-var pagoAcordado=false, comprobante=null;
+var pagoAcordado=false, comprobante=null, mpPago=null, mpFallo=false;
+function mpAuto(){ return !mpFallo && /^https?:$/.test(location.protocol) && /(lacocinadebethygaytan\.com|netlify\.app)$/.test(location.hostname); }
+function pintarMP(){
+  const b=$("mpBtn"), n=$("mpNota"); if(!b||!n) return;
+  const a=fmt(Math.round(total()/2));
+  if (mpPago){ b.hidden=true; n.innerHTML=""; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
+    $("mpEstado").textContent=`✅ Pago aprobado por Mercado Pago: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}). Ya puedes enviar tu pedido.`; return; }
+  b.hidden=false;
+  if (mpAuto()){ b.removeAttribute("target"); b.href="#"; n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón, paga con tarjeta de débito o crédito y Mercado Pago te regresa aquí con tu pago confirmado.`; }
+  else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; n.innerHTML=`Se abre Mercado Pago en otra pestaña. Escribe la cantidad de tu anticipo, <b>${a}</b>, y paga con tarjeta de débito o crédito. Luego regresa aquí y sube tu comprobante.`; }
+}
+$("mpBtn").addEventListener("click",async e=>{
+  if (!mpAuto()) return;
+  e.preventDefault(); const b=$("mpBtn"); if (b.dataset.cargando) return;
+  b.dataset.cargando="1"; const txt=b.textContent; b.textContent="Abriendo Mercado Pago…";
+  try{
+    guardar();
+    const r=await fetch("/api/mp-crear",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({monto:Math.round(total()/2), pedido:folio(), nombre:val("nombre")})});
+    const j=await r.json(); if (!r.ok || !j.url) throw new Error(j.error||"error");
+    location.href=j.url;
+  }catch(_){
+    mpFallo=true; pintarMP(); $("compBox").hidden=false; guardar();
+    $("mpEstado").hidden=false; $("mpEstado").style.color="#b3261e"; $("mpEstado").textContent="No pudimos abrir el cobro automático. Usa el botón de nuevo: se abre la liga de Mercado Pago.";
+  }finally{ delete b.dataset.cargando; b.textContent=txt; }
+});
+async function revisarRegresoMP(){
+  const q=new URLSearchParams(location.search); if (!q.has("mp")) return;
+  const id=q.get("payment_id")||q.get("collection_id")||"";
+  history.replaceState(null,"",location.pathname);
+  const mp=document.querySelector('input[name="pago"][value="Tarjeta con Mercado Pago"]');
+  if (mp && !mp.checked){ mp.checked=true; }
+  $("pagoMP").hidden=false; $("pagoAcuerdo").hidden=true; $("compBox").hidden=true;
+  if (contactoListo) pantalla(8);
+  const e=$("mpEstado"); e.hidden=false; e.style.color="#5c5148"; e.textContent="Confirmando tu pago con Mercado Pago…";
+  try{
+    if (!/^\d+$/.test(id)) throw new Error("sin pago");
+    const r=await fetch("/api/mp-verificar?id="+id); const j=await r.json();
+    if (j.status==="approved"){ mpPago={id:j.id, monto:j.monto}; guardar(); pintarMP(); actualizar(); setTimeout(()=>$("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}),300); return; }
+    e.style.color="#b3261e";
+    e.textContent = j.status==="pending"||j.status==="in_process" ? "Tu pago está pendiente en Mercado Pago. Cuando se apruebe, Bethy lo verá; puedes enviar tu pedido y subir tu comprobante." : "Tu pago no se completó. Intenta de nuevo o elige otra forma de pago.";
+    if (j.status==="pending"||j.status==="in_process"){ mpFallo=true; pintarMP(); $("compBox").hidden=false; }
+  }catch(_){ e.style.color="#b3261e"; e.textContent="Tu pago no se completó. Intenta de nuevo o elige otra forma de pago."; }
+  setTimeout(()=>$("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}),300);
+}
 $("acuerdoSi").addEventListener("click",()=>{
   pagoAcordado=true; $("pagoAcuerdo").hidden=true; $("avisoFin").textContent="";
   $("pagoTrans").hidden = radio("pago")!=="Transferencia o depósito";
@@ -1296,7 +1343,7 @@ function nuevoPedido(){
   $("famCont").hidden=true; $("espCont").hidden=true;
   document.querySelectorAll('input[name="otraReserva"], input[name="pago"], input[name^="kgq-"]').forEach(e=>e.checked=false);
   ["pagoTrans","pagoDimo","pagoMP","pagoAcuerdo","compBox","mpCambio","compOk"].forEach(id=>$(id).hidden=true);
-  pagoAcordado=false; comprobante=null; $("comprobante").value="";
+  pagoAcordado=false; comprobante=null; mpPago=null; mpFallo=false; $("comprobante").value=""; $("mpEstado").hidden=true;
   document.querySelectorAll(".ayuda").forEach(e=>e.checked=false); $("ayudaOtroBox").hidden=true;
   $("dia").value=""; $("fecha").value=""; $("obs").value=""; $("otraFecha").hidden=true;
   marcarFechasUsadas(); llenarHoras();
@@ -1322,7 +1369,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", pagoHecho:!!comprobante, comprobante:comprobante};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
@@ -1367,7 +1414,7 @@ function guardar(){
       else if (e.type==="checkbox"){ if(e.id) campos["c:"+e.id]=e.checked; else if(e.classList.contains("ayuda")) campos["a:"+e.value]=e.checked; }
       else if (e.id && e.type!=="file") campos["v:"+e.id]=e.value;
     });
-    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), fechasUsadas, campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd, pagoAcordado}));
+    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), fechasUsadas, campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd, pagoAcordado, mpPago, mpFallo}));
   }catch(_){}
 }
 function borrarGuardado(){ enviado=true; try{ localStorage.removeItem(LS_KEY); }catch(_){} }
@@ -1411,8 +1458,9 @@ function restaurar(){
         $("pagoAcuerdo").hidden = f==="Tarjeta con Mercado Pago" || pagoAcordado;
         $("pagoTrans").hidden = !(pagoAcordado && f==="Transferencia o depósito");
         $("pagoDimo").hidden = !(pagoAcordado && f==="DiMo");
-        $("compBox").hidden = !(pagoAcordado || f==="Tarjeta con Mercado Pago");
-        if (f==="Tarjeta con Mercado Pago" && MP_LINK){ $("mpBtn").href=MP_LINK; $("mpBtn").hidden=false; } } }
+        $("compBox").hidden = !(pagoAcordado || (f==="Tarjeta con Mercado Pago" && !mpAuto()));
+        pintarMP(); } }
+    if (d.mpPago) mpPago=d.mpPago; mpFallo=!!d.mpFallo;
     pintarGravy();
   }catch(_){}
   restaurando=false;
@@ -1424,6 +1472,7 @@ llenarHoras();
 pantalla(0);
 restaurar();
 window.scrollTo(0,0);
+revisarRegresoMP();
 }
 </script>
 </body>
