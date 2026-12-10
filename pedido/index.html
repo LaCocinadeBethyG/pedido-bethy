@@ -1358,7 +1358,7 @@ function marcarFechasUsadas(){
 /* ---------- Hablar con una persona: llamada directa al 8511 ---------- */
 const TEL_ATENCION = "526181708511";
 /* ---------- Registro automático en la hoja de Google (Apps Script) ---------- */
-const SHEET_URL = "";   // pegar aquí la URL /exec de la aplicación web
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbyqx39EXoeQlDGPUaV7CabtyNwXyZJn5X81uljrg_830Oe-4JfEvwPDIR11iY-GEMi0Cg/exec";   // pegar aquí la URL /exec de la aplicación web
 function registrar(datos){
   if (!SHEET_URL) return;
   try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos)}); }catch(_){}
