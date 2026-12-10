@@ -1168,7 +1168,7 @@ function pantalla(n){
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
   if (n===2){
     const c=document.querySelector(`[data-paso="${tipoElegido}"] .cuerpo`), av=c.querySelector(":scope > .aviso-paso");
-    c.insertBefore($("sumaGuar"), av);
+    if (tipoElegido==="cenas") c.insertBefore($("sumaGuar"), av);
   }
   PASOS.forEach(p=>p.classList.toggle("abierto",p.dataset.paso===activo));
   actualizar();
