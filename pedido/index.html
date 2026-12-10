@@ -234,6 +234,15 @@
   .opt-txt .lt{font-size:11px;align-self:flex-start}
   .opt-p{font-weight:800;color:var(--rojo-osc);white-space:nowrap;margin-top:2px}
   .opt-p small{font-weight:600;color:var(--gris)}
+  @media (max-width:640px){
+    .opt{display:grid;grid-template-columns:68px 1fr;grid-template-areas:"img txt" "img cant";column-gap:12px;row-gap:6px;align-items:start;padding:10px}
+    .opt .mini{grid-area:img;width:68px;height:68px}
+    .opt-txt{grid-area:txt;font-size:15px}
+    .opt-txt b{line-height:1.25}
+    .opt .cant-s{grid-area:cant;justify-self:end;gap:6px}
+    .cant-s button{width:30px;height:30px;font-size:17px}
+    .cant-s output{min-width:18px;font-size:15px}
+  }
   .aviso24 .hoja{border-radius:18px;margin:auto 12px;align-self:center}
   .aviso24 h2{color:var(--rojo);font-size:20px;margin:0 0 10px;text-transform:none;letter-spacing:0}
   .aviso24 p{margin:0 0 10px;font-size:15.5px;line-height:1.45}
@@ -519,7 +528,7 @@
     <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
   <section class="paso px" data-paso="extras">
     <h2>Platillos complementarios y guarniciones extras</h2>
-    <p class="nota">Elige con + y − cuántos quieres de cada uno. Presentación de 1 litro, no hay medios; el gravy extra es de ½ litro. Si no quieres nada extra, toca Continuar a postres.</p>
+    <p class="nota">Elige con + y − cuántos quieres de cada uno. Presentación de 1 litro, no hay medios; el gravy extra es de ½ litro. Si no quieres nada extra, toca Avanzar.</p>
     <div id="extras" class="lista-opt"></div>
     <div class="mi-sel" id="mi-extras"></div>
   </section>
@@ -529,7 +538,7 @@
     <button type="button" class="btn-rep" data-rep>📞 Prefiero hablar con un representante</button></div>
   <section class="paso pp" data-paso="postres">
     <h2>Postres y repostería fina</h2>
-    <p class="nota">¿Algo dulce para cerrar tu cena? Elige con + y − o toca Continuar.</p>
+    <p class="nota">¿Algo dulce para cerrar tu cena? Elige con + y − o toca Avanzar.</p>
     <div id="postres" class="lista-opt"></div>
   </section>
 
@@ -887,7 +896,7 @@ function pintarGravy(){
       MENU[g].filter(it=>!it.sinGravy).forEach(it=>{ const box=$("gvin-"+it.id); if(!box) return;
         const mios=s.filter(x=>x.key.split("|")[0]===it.id);
         let h="";
-        if (mios.length) h=mios.map((x,n)=>mini(x.key, mios.length>1 ? `Gravy ${x.txt.replace(it.n,"").replace(/^ /,"")||"#"+(n+1)}:` : "Gravy:")).join("");
+        if (mios.length) h=mios.map(x=>mini(x.key,"Gravy:")).join("");
         else if (it0 && it0.id===it.id) h=mini("pre|"+it.id,"Gravy:");
         box.innerHTML=h; }); }
     $("gravy-"+g).innerHTML = preRow + (s.length ? s.map(x=>`<div class="gravy-cena"><span class="quien">${esc(x.txt)}</span>
