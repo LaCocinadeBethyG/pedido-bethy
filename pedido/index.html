@@ -584,6 +584,11 @@
     <h2 style="margin-top:18px">Comentarios, observaciones o alergias</h2>
     <p class="nota">Cuéntanos si alguien tiene alergias, si vas a mandar un Uber por tu pedido o si quieres que te recomendemos un repartidor.</p>
     <textarea id="obs" placeholder="Escribe aquí…"></textarea>
+    <fieldset class="pills vertical" style="margin-top:14px"><div class="fila">
+      <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
+      <label><input type="checkbox" name="otraReserva" value="Sí" id="otraFecha2"> <span>Quiero reservar cena para <b>otra fecha</b></span></label>
+    </div></fieldset>
+    <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
   </div>
   </section>
 
@@ -636,12 +641,7 @@
     </div>
   </section>
 
-  <section class="reyes p8" hidden>
-    <fieldset class="pills"><div class="fila fila-reyes dos">
-      <label><input type="checkbox" name="otraReserva" value="Sí" id="otraFecha2"> <span>Sí, quiero reservar cena para <b>otra fecha</b></span></label>
-      <label><input type="checkbox" id="reyes"> <span>Me interesa la <b>Rosca de Reyes</b></span></label>
-    </div></fieldset>
-    <p class="nota" id="otraResNota" hidden>Al enviar este pedido te mostramos otra vez el menú para armar tu pedido de la otra fecha.</p>
+  <section class="reyes p8" hidden style="display:none">
     <div id="espFinBox" style="margin-top:16px;display:none" hidden>
       <h2>¿Quisieras reservar cena especial?</h2>
       <p class="nota" style="margin:0 0 6px">En caso de que te lo hayas perdido, también puedes reservar cena especial: lechón, pavipollo u otras proteínas, con cotización por kilo.</p>
@@ -1311,6 +1311,7 @@ function actualizar(){
   $("ayudaNota").hidden = !ayudaLista().length;
   const f=faltaTodo();
   $("enviar").classList.toggle("off", f.length>0);
+  $("avanzar").textContent = pantallaActual===7 ? "Pasar al pago →" : "Avanzar →";
   $("enviar").hidden = pantallaActual!==8; $("avanzar").hidden = pantallaActual===8 || (pantallaActual===1 && !tiposMarcados().length);
   $("totArriba").textContent = hayPedido() ? "Total: "+fmt(total())+(hayLechon()?" +":"") : "";
   if (!f.length) $("aviso").textContent="";
