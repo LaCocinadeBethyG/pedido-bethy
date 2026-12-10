@@ -656,8 +656,11 @@
       <input type="text" id="ayudaOtro" placeholder="Escribe aquí lo que necesitas">
     </div>
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
-    <label class="campo" for="proveedor" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</label>
+    <p class="campo" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</p>
+    <label class="campo" for="proveedor">Servicio</label>
     <input type="text" id="proveedor" placeholder="Ej. florería, renta de mesas, fotografía (opcional)">
+    <label class="campo" for="provNegocio">Nombre del negocio</label>
+    <input type="text" id="provNegocio" placeholder="Ej. Florería Lupita (opcional)">
     <fieldset class="pills" style="margin-top:8px"><div class="fila"><label><input type="checkbox" id="provMismo" checked> Mi teléfono es el mismo</label></div></fieldset>
     <div id="provTelBox" hidden>
       <label class="campo" for="provTel">Teléfono del negocio</label>
@@ -1498,7 +1501,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
