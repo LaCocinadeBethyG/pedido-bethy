@@ -658,6 +658,8 @@
     <p class="nota" id="ayudaNota" style="margin-top:10px;color:#16803f;font-weight:700" hidden>Veré a quién puedo recomendarte, sin compromiso.</p>
     <label class="campo" for="proveedor" style="margin-top:14px">Coméntame si eres proveedor de algún servicio, para también recomendarte.</label>
     <input type="text" id="proveedor" placeholder="Ej. florería, renta de mesas, fotografía (opcional)">
+    <label class="campo" for="provTel">Teléfono</label>
+    <input type="tel" id="provTel" inputmode="tel" placeholder="618 000 0000 (opcional)">
   </section>
   <section class="p8 fin-pie" hidden>
     <input type="checkbox" id="anioNuevo" hidden>
@@ -922,7 +924,15 @@ const KGCOT={};
 const kgDe = id => parseFloat(val("kg-"+id))||0;
 const costoEsp = id => (piezas(byId[id])>0 && radio("kgq-"+id)==="si" && KGCOT[id] && kgDe(id)>0) ? kgDe(id)*KG_PRECIO : 0;
 const especialCosto = () => MENU.especial.reduce((a,it)=>a+costoEsp(it.id),0);
-const total = () => subtotal()+envio()+especialCosto();
+const DEP_ESP = 1000;   // toda cena especial (lechón, pavipollo u otra proteína) se aparta con $1,000
+const piezasEsp = () => MENU.especial.reduce((a,it)=>a+piezas(it),0);
+const depEsp = () => piezasEsp()*DEP_ESP;
+// En el total, cada cena especial cuenta su costo cotizado o, si aún no se cotiza, sus $1,000 de apartado
+const especialEnTotal = () => MENU.especial.reduce((a,it)=>a+(piezas(it) ? (costoEsp(it.id) || piezas(it)*DEP_ESP) : 0),0);
+const total = () => subtotal()+envio()+especialEnTotal();
+const anticipo = () => Math.round((total()-especialEnTotal())/2)+depEsp();
+const cotizaSinPavi = () => false;
+const notaPavi = () => depEsp() ? ` (incluye ${fmt(depEsp())} del apartado de tu cena especial)` : "";
 const hayPedido = () => todos.some(i=>piezas(i)>0);
 const hayLechon = () => todos.some(it=>it.cotiza && piezas(it)>0 && !(it.kilos && costoEsp(it.id)));
 
@@ -1032,7 +1042,7 @@ function mensaje(pant){
   if (hayPedido()){
     if (esEnvio()) m+=`\n*Subtotal:* ${fmt(subtotal())}\n*Envío Uber (10%):* ${fmt(envio())}`;
     m+=`\n*TOTAL: ${fmt(total())} pesos*${hayLechon()?" + lo que está por cotizar":""}\n`;
-    m+=`*Depósito para apartar (50%): ${fmt(Math.round(total()/2))} pesos*${hayLechon()?" + 50% de lo que está por cotizar":""}\n`;
+    m+=`*Depósito para apartar (50%): ${fmt(anticipo())} pesos*${notaPavi()}${cotizaSinPavi()?" + 50% de lo que está por cotizar":""}\n`;
     if (!pant) m+=pagoTexto();
   }
   return m;
@@ -1245,7 +1255,7 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(Math.round(total()/2))}${hayLechon()?" + 50% de lo que está por cotizar":""}` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.textContent = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${notaPavi()}${cotizaSinPavi()?" + 50% de lo que está por cotizar":""}` : ""; }
   guardarPronto();
   pintarSuma();
   $("folio").textContent=folio();
@@ -1371,12 +1381,12 @@ var pagoAcordado=false, comprobante=null, mpPago=null, mpFallo=false;
 function mpAuto(){ return !mpFallo && /^https?:$/.test(location.protocol) && /(lacocinadebethygaytan\.com|netlify\.app)$/.test(location.hostname); }
 function pintarMP(){
   const b=$("mpBtn"), n=$("mpNota"); if(!b||!n) return;
-  const a=fmt(Math.round(total()/2));
+  const a=fmt(anticipo());
   if (mpPago){ b.hidden=true; n.innerHTML=""; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ Pago aprobado por Mercado Pago: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}). Ya puedes enviar tu pedido.`; return; }
   b.hidden=false;
   if (mpAuto()){ b.removeAttribute("target"); b.href="#"; n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón, paga con tarjeta de débito o crédito y Mercado Pago te regresa aquí con tu pago confirmado.`; }
-  else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; n.innerHTML=`Se abre Mercado Pago en otra pestaña. Escribe la cantidad de tu anticipo, <b>${a}</b>, y paga con tarjeta de débito o crédito. Luego regresa aquí y sube tu comprobante.`; }
+  else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; n.innerHTML=`Tu anticipo es de <b>${a}</b>. Toca el botón, paga con tarjeta de débito o crédito y después sube aquí tu comprobante.`; }
 }
 $("mpBtn").addEventListener("click",async e=>{
   if (!mpAuto()) return;
@@ -1385,7 +1395,7 @@ $("mpBtn").addEventListener("click",async e=>{
   try{
     guardar();
     const r=await fetch("/api/mp-crear",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({monto:Math.round(total()/2), pedido:folio(), nombre:val("nombre")})});
+      body:JSON.stringify({monto:anticipo(), pedido:folio(), nombre:val("nombre")})});
     const j=await r.json(); if (!r.ok || !j.url) throw new Error(j.error||"error");
     location.href=j.url;
   }catch(_){
@@ -1477,7 +1487,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "),
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago:radio("pago"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provTel: val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
