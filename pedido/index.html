@@ -304,7 +304,10 @@
   .tot-arriba{margin-left:auto;align-self:center;color:#fff;font-weight:800;font-size:17px;white-space:nowrap}
   .tot-arriba:empty{display:none}
   .barra .dentro{justify-content:flex-start}
-  .barra #avanzar{min-width:150px;justify-content:center}
+  .barra #avanzar{min-width:130px;justify-content:center;flex:none}
+  .falta-barra{flex:1;min-width:0;color:var(--rojo);font-weight:700;font-size:13.5px;line-height:1.25}
+  .falta-barra:empty{display:none}
+  .barra.centro .falta-barra{flex:0 1 auto}
   .barra.centro .dentro{justify-content:center}
   .barra[hidden]{display:none}
   body{padding-bottom:110px}
@@ -737,6 +740,7 @@
 <div class="barra">
   <div class="dentro">
     <button type="button" class="enviar" id="avanzar">Avanzar →</button>
+    <span class="falta-barra" id="faltaBarra" role="status" aria-live="polite"></span>
     <div class="total" hidden><small>Total de tu pedido (pesos)</small><strong id="total">$0</strong></div>
     <button type="button" class="enviar off" id="enviar">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
@@ -1146,7 +1150,7 @@ function pedirDatos(){
 let tipoElegido="cenas";
 const PANT_PASO={2:null,3:"postres",5:"extras"};
 function pantalla(n){
-  pantallaActual=n;
+  pantallaActual=n; if ($("faltaBarra")) $("faltaBarra").textContent="";
   const vis=(sel,cond)=>document.querySelectorAll(sel).forEach(e=>e.hidden=!cond(e));
   vis(".p0",()=>n===0); vis(".pe",()=>n===1);
   vis(".pa",e=>n===2 && (!e.classList.contains("tipo") || e.dataset.paso===tipoElegido));
@@ -1207,7 +1211,15 @@ $("navAtras").addEventListener("click",()=>{
   else if (n===7) pantalla(3);
   else if (n===8) pantalla(7);
 });
-$("avanzar").addEventListener("click",()=>$("navAdelante").click());
+function mostrarFalta(){
+  setTimeout(()=>{
+    const cands=[...document.querySelectorAll(".aviso-paso, #aviso, #avisoPortada")].filter(e=>e.textContent.trim() && (e.offsetParent || e.id==="aviso"));
+    $("faltaBarra").textContent = cands.length ? cands[0].textContent.trim() : "";
+  },60);
+}
+$("avanzar").addEventListener("click",()=>{ $("navAdelante").click(); mostrarFalta(); });
+$("enviar").addEventListener("click",mostrarFalta);
+document.addEventListener("change",()=>{ if ($("faltaBarra").textContent) $("faltaBarra").textContent=""; },true);
 $("navAdelante").addEventListener("click",()=>{
   const n=pantallaActual;
   if (n===0) $("entrar").click();
