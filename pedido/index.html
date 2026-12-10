@@ -1048,7 +1048,7 @@ function mensaje(pant){
     if (n){
       const det=[];
       [...MENU.especial,...MENU.principales].forEach(it=>variantes(it).forEach(v=>{ const q=qty(it,v.k); if(q) det.push(`  - ${q} L por ${q>1?q+" × ":""}${it.n}${v.k==="medio"?" (medio)":""}`); }));
-      m+=`\n*Guarniciones incluidas: ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col*\n`+det.join("\n")+"\n";
+      m+=`\n*Guarniciones incluidas:*\n`+det.join("\n")+`\n*En total: ${n} L de puré de papa, ${n} L de coditos al pesto y ${n} L de ensalada de col*\n`;
     } }
   if (val("obs")) m+=`\n*Comentarios u observaciones:* ${val("obs")}\n`;
   if (!pant && espFinActivo()) m+=`\n🍖 *Quiero reservar una cena especial:* ${val("espFinProt")} para el ${val("espFinFecha")}. Por favor cotízame.\n`;
