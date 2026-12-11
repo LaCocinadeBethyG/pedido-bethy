@@ -359,6 +359,19 @@
   .mapa-box iframe{width:100%;height:190px;border:0;border-radius:10px;display:block}
   .mapa-liga{color:#0b6bcb;text-decoration:underline}
   .fin-pie{background:none!important;border:0!important;box-shadow:none!important;padding:0 4px!important;margin-top:0!important}
+  .inicio-tit{text-align:center;font-size:21px;font-weight:800;color:var(--rojo-osc);margin:18px 0 20px}
+  .inicio-btn{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:#fff;border:2px solid var(--linea);border-radius:16px;padding:26px 12px;margin:0 0 16px;font:inherit;font-size:20px;font-weight:800;color:var(--rojo-osc);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+  .inicio-btn span{font-size:40px;line-height:1}
+  .inicio-btn:hover,.inicio-btn:focus-visible{border-color:var(--wa)}
+  .cons-ok{background:#eaf7ee;border:2px solid #16803f;border-radius:10px;padding:12px;color:#14532d;font-size:15.5px;margin:10px 0}
+  .cons-ok .cf{font-size:22px;font-weight:900;color:var(--rojo-osc)}
+  .folio-grande{display:block;font-size:30px;font-weight:900;color:var(--rojo-osc);letter-spacing:.5px;margin:2px 0}
+  .otra-box{border:2px solid var(--wa);background:#f1faf3;border-radius:12px;padding:10px 12px;margin-top:10px}
+  .otra-box > label{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer}
+  .otra-box > label input{width:20px;height:20px;accent-color:var(--wa)}
+  .dat-pago{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+  .dat-pago h3{margin:0 0 4px;font-size:15px;color:var(--rojo-osc)}
+  .qr-oxxo{display:block;width:200px;max-width:70%;margin:8px auto 4px;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;image-rendering:pixelated}
   .pago-listo{background:#eaf7ee;border:2px solid #16803f;border-radius:10px;padding:10px 12px;color:#14532d;margin:0 0 10px;font-size:15.5px}
   .anticipo{font-size:18px;font-weight:800;color:#16803f;margin:4px 0 10px}
   .enviar{font-size:15px;line-height:1.15;text-align:left}
@@ -431,9 +444,32 @@
 <main>
   <!-- ================= HABLAR CON UNA PERSONA (siempre arriba) ================= -->
   <!-- ================= PANTALLA 0: PORTADA ================= -->
+  <section class="p9 inicio" id="secInicio" hidden>
+    <p class="inicio-tit">¿Qué quieres hacer?</p>
+    <button type="button" class="inicio-btn" id="btnNuevo"><span>🎄</span>Hacer un pedido nuevo</button>
+    <button type="button" class="inicio-btn" id="btnConsultar"><span>🔎</span>Consultar mi pedido</button>
+  </section>
+
+  <section class="p10" id="secConsulta" hidden>
+    <h2>Consultar mi pedido</h2>
+    <label class="campo" for="consQ" style="margin-top:0">Tu número de orden o tu teléfono</label>
+    <input type="text" id="consQ" placeholder="BG-154 ó 618 000 0000" autocomplete="off">
+    <button type="button" class="continuar" id="consBtn">Ver mi pedido</button>
+    <p class="aviso-paso" id="consAviso"></p>
+    <div id="consRes" hidden>
+      <div class="cons-ok" id="consCab"></div>
+      <label class="campo" for="consFile">Sube tu ficha o comprobante de pago</label>
+      <input type="file" id="consFile" accept="image/*,application/pdf">
+      <button type="button" class="continuar" id="consEnviar">Enviar comprobante</button>
+      <p class="nota" id="consEstado" style="margin-top:8px;font-weight:700" hidden></p>
+      <p class="nota" style="margin-top:6px">Se guarda en el Drive de Bethy y queda ligado a tu pedido.</p>
+      <details class="opc-q" id="consDet"><summary>Ver pedido completo</summary><div class="opc-cuerpo resumen-final" id="consDetTxt" style="font-size:14.5px"></div></details>
+    </div>
+  </section>
+
   <section class="portada p0">
     <div class="portada-txt">
-      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de esta otra cena; no puede ser la misma fecha. Conserva tu mismo número de pedido.</div>
+      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de esta otra cena; no puede ser la misma fecha. Al confirmarlo te damos su propio número de consulta.</div>
       <div class="dos-col">
         <div class="sub">
           <h3>Tus datos</h3>
@@ -620,29 +656,35 @@
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
 
-    <div id="pagoTrans" class="panel" hidden>
-      <p class="nota">A nombre de <b>Beatriz Aviles Mercado</b>. Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
-      <div class="cuentas">
-        <div class="cuenta"><div><b>Depósitos en OXXO · cuenta Spin</b><span>4217 4701 8425 7422</span></div><button type="button" class="copiar" data-n="4217470184257422">Copiar</button></div>
-        <div class="cuenta"><div><b>Depósitos en OXXO · cuenta Spin</b><span>2242 1701 9006 5468</span></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div>
-        <div class="cuenta"><div><b>Depósito cta. Banamex</b><span>5204 1674 6574 5396</span></div><button type="button" class="copiar" data-n="5204167465745396">Copiar</button></div>
-        <div class="cuenta"><div><b>Transferencia · cuenta CLABE</b><span>7289 6900 0053 0589 01</span></div><button type="button" class="copiar" data-n="728969000053058901">Copiar</button></div>
+    <div id="pagoTrans" hidden></div><div id="pagoDimo" hidden></div>
+    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
+    <div class="otra-box" id="otraBox">
+      <label><input type="checkbox" id="otraChk"> Quiero pagar otra cantidad</label>
+      <div id="otraOpc" hidden style="margin-top:10px">
+        <fieldset class="pills vertical"><legend>¿Cómo vas a pagar? *</legend><div class="fila">
+          <label><input type="radio" name="otraForma" value="Transferencia (CLABE)"> 🏦 Transferencia (CLABE)</label>
+          <label><input type="radio" name="otraForma" value="Depósito en OXXO"> 🏪 Depósito en OXXO</label>
+        </div></fieldset>
+        <label class="campo" for="otraMonto">¿Cuánto vas a pagar? *</label>
+        <input type="text" id="otraMonto" inputmode="numeric" placeholder="$0">
+        <p class="nota" style="margin:8px 0 0">Al confirmar tu pedido te mostramos los datos para pagar.</p>
       </div>
     </div>
-    <div id="pagoDimo" class="panel" hidden>
-      <div class="cuenta"><div><b>DiMo: envía tu pago desde la app de tu banco al celular</b><span>618 170 8511</span></div><button type="button" class="copiar" data-n="6181708511">Copiar</button></div>
-      <p class="nota" style="margin-top:8px">Al enviar tu pedido, adjunta tu comprobante en el mismo chat de WhatsApp.</p>
+    <div id="otraDatos" hidden>
+      <p class="nota" style="margin:8px 0 4px"><b>Paga <span id="otraMontoTxt"></span> por <span id="otraFormaTxt"></span></b> a nombre de <b>Beatriz Aviles Mercado</b>. Después mándanos tu comprobante por WhatsApp o súbelo en "Consultar mi pedido".</p>
+      <div class="dat-pago" data-forma="Transferencia (CLABE)"><h3>🏦 Transferencia SPEI a Spin by OXXO</h3>
+        <div class="cuenta"><div><b>CLABE</b><span>7289 6900 0053 0589 01</span></div><button type="button" class="copiar" data-n="728969000053058901">Copiar</button></div>
+        <div class="cuenta" style="margin-top:6px"><div><b>O depósito a tarjeta Banamex</b><span>5204 1674 6574 5396</span></div><button type="button" class="copiar" data-n="5204167465745396">Copiar</button></div></div>
+      <div class="dat-pago" data-forma="Depósito en OXXO"><h3>🏪 Depósito en OXXO · cuenta Spin</h3>
+        <p class="nota" style="margin:0;text-align:center">Muestra este QR en la caja de OXXO</p>
+        <img class="qr-oxxo" alt="QR para depositar en OXXO" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoAQAAAABSnlx4AAAFoklEQVR42u1bvc7jRBQ915NVLLGSXVHivAErUVAhe98AUVEg0fAAlNt5vjego0OIHolHcPYJoAKJxumWAjERfxNh+1DM2HH+k13n23y7niqJryejuT5zzz33WogLRoDRerQ+Y7D0HxKyATWAKUkgpQVAktZbRBx38FrW+pB3piTJIrHTBmQBQJHUqZmyAYDEKpJkuemdanMeM+73pdaT/oXskHcqAHmRkCQ1EjOlc9O0ElIjsaoBkJYjdq5pPTtuvRIRIJ3HqBVFJ2Y1rUXYHX3HVzJi5zpxp8NOJSTJ9T6rBmQxYue1eqeNOxACKenoQUqSPBx3xh28QeuViIhkgKqFGot45YLbIqwDIC+AWkREZm/PnsSHLnUX7BAradbETqPsTriwh7T1qADkLCN37nke3pILkhyRNqh1dZJLBFiKiIiei4RCAIlxzC41qEWAZB7XAUTPZ0CwjypscQg7emcHaedYlwfmViQlp1W1UETEIWuRLKcNgLlz5l024EquevoMMLcZZiXm1TmEEw7yAp5LdMyuy47MRQwv7DB0yUrCi6wf2tx2d+5ZP7wc3EnSqgZt3KFGQqtI5IUDFVlGXXJ7yUrGk+2A9aPH8hQwpYs7H36MTwE8Lyqgxr8ogf9+BvCVCZ+sWUGRWADUadnqPiXaH14qO7LDnYPm1dBwk76cGbt3TzIAE2njEE3k3FNOqx6DA1Ka9oTzghAZYGfOnRMtvGjdbx/SYr9BcbgjlU42dtAA6JSEhGwApO77WjN1P1B7RTs89XyHL7Xu1xZJ4ovmHkLdsr18p8/Z9p4ny9iHl5VMgLxYeJ1nkfw2ESK9mwGAU+eCU2wgO5P7xGO+szWy9bFkN6tBihpIrKqA3GOpU+dyllBVP+60GW5wagVvg8JqL+L24YWxGG0tLiEdgUZEl8RGRjXISdIKCXjONjkgjnfH6KT9cEvZ0QOw3nfQ+HSHRVop7x4ApG4rqt5vPu688GW/skJAf5LJ9gp4W3Hn2rnrNa1Dt98/zgARoPCPdtbF9xdAIz6ieDUOKa3qKnsk8iIifZYEOa1/j9g527ryMs+kp87pDmnbqlwopF5IZAEgncf1BMglW4qIAEkJVQvuZDagInLv2szDVC3AEqoBdULrIOJqR0DSJbWsxGMpOFjCne3B0oidI9YlTmmmpme9cDRbMixFAlAvJK4DYJ7PY1ULgGV8dCUWAIq9CtSDUuVeu9Ybh2ja551eQGAZkUTOElPfltV2ZdHx8nIjd7XH/kCPceec3PUM62VSCTGX9y1FACQGVASSErUI0juRaQXMfSXVQyRep8UNAMzWmhICz0QGy47iV+Wx14tSuA+N4+4P/hQD+PypSLya/i0Aol+//gcfaURcqT/ley0/tNY6dl76tugpPe9+GeK5+4/H+CR7L+utxIzYeSnrycadbZ6zle9UAAoxvjtIuFE7copq2tZf6RpTTnSlmtvlVbdWd91/R2kOdAe5ZiAL8TK3y3AB5aMU2zA2omEo6+xotGpa33rv0KeoOi0jCyFS3++YF/6O9FhHSXb/z2D8AKNUrzqxnbAUhzQ8P4zyH3yfY1s7isjKd9oFu6Wi7R/isxTWEWnnMjwR3wpXT3AnGZahE/WWUQWIBlYhAMwlPtLp1ev3qS5ZSTj88z0AH7yVKAWWDjI6oRWXHSnHDqJOWXBxp4gYtKQjW7OPyX5czkY0AIM8JyICoH70nWNmGt8AeCxPKIJ59rtIgHWfae2wUgWfOYc/q78A8EH5SwOgwF9jd/69dNYZVLuV1D7qhCISr6YNgEW6fKcB0qLr5Rr3eyDsdEMOp0671tIgL7CMXJxZRtZFqWilKHrsKLkv6x4F7L07oRr47GhNyLvGlHzMju7Putl939V5Jy29V3x3UL5+K2xA75g3JZIM2OGwZ8j4jvsbY/0/mKd+CprPsd0AAAAASUVORK5CYII=">
+        <div class="cuenta"><div><b>O dicta este número</b><span>2242 1701 9006 5468</span></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div></div>
     </div>
-    <div id="pagoListo" class="pago-listo" hidden>✅ <b>Tu pedido <span id="folioListo"></span> ya quedó registrado.</b><br>Último paso: paga tu anticipo aquí abajo para apartar tu cena.</div>
     <div id="pagoMP" class="panel">
       <p class="nota" id="mpNota" hidden></p>
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
-      <button type="button" class="link-otra" id="otraCantBtn">¿Quisieras pagar una cantidad diferente?</button>
-      <div id="otraCantBox" hidden>
-        <p class="nota" style="margin:6px 0 8px">Abre la liga de Mercado Pago, escribe la cantidad que quieras pagar y paga con tarjeta de débito o crédito. Después sube aquí tu comprobante o mándalo a nuestra conversación de WhatsApp.</p>
-        <a class="enviar otra-cant" id="otraCantLiga" href="https://link.mercadopago.com.mx/cocinadebethygaytan" target="_blank" rel="noopener">💳 Pagar otra cantidad</a>
-      </div>
+      <span id="otraCantBtn" hidden></span><span id="otraCantBox" hidden></span>
       <p class="nota guarda-comp" id="guardaComp" hidden>💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
     </div>
     <div id="pagoAcuerdo" class="panel" hidden>
@@ -1088,6 +1130,7 @@ function faltaTodo(){
 
 /* ---------- Mensaje de WhatsApp ---------- */
 function pagoTexto(){
+  if (otraActiva()) return `\n*Forma de pago:* ${otraForma()}\n*Voy a pagar:* ${fmt(otraMonto())} (otra cantidad)\nTe mando mi comprobante en este chat.\n`;
   const f=radio("pago"); if(!f) return "";
   let t=`\n*Forma de pago:* ${f}\n`;
   if (f==="Tarjeta con Mercado Pago" && mpPago) t+=`✅ *Anticipo pagado con Mercado Pago:* ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id})\n`;
@@ -1100,7 +1143,10 @@ function pagoTexto(){
 const espFinActivo = () => $("espFin").checked && !$("espFinBox").hidden;
 const depRojo = h => h.replace(/<b>Depósito para apartar \(50%\):\s*/g,'<b style="color:var(--rojo)">Depósito para apartar (50%):</b> <b style="color:#1a1a1a">');
 function mensaje(pant){
-  let m=(pant?"":`Hola Bethy, esta es mi confirmación de orden.\n\n`)+`🎄 *ORDEN ${folio()} – La NUEVA cocina de Bethy*\n\n*Nombre:* ${val("nombre")}\n*Tel:* ${val("tel")}\n*Entrega:* ${diaTexto()}, ${val("hora")} hrs\n*Recoge en:* La Cocina de Bethy, Cerro del Consuelo #104\n*Quién recoge:* ${recibe()}\n`;
+  const oc=ocasion(), ocT = oc ? oc.charAt(0)+oc.slice(1).toLowerCase() : "";
+  let m=(pant?"":`Hola Bethy, esta es mi confirmación de orden.\n\n`)+(folioCorto
+    ? `🎄 *Tu número de consulta de orden es:* *${folioCorto}*\n${ocT?ocT+" · ":""}${diaTexto()}, ${val("hora")} hrs\n_La NUEVA cocina de Bethy_\n\n*Nombre:*`
+    : `🎄 *ORDEN ${folio()} – La NUEVA cocina de Bethy*\n\n*Nombre:*`)+` ${val("nombre")}\n*Tel:* ${val("tel")}\n*Entrega:* ${diaTexto()}, ${val("hora")} hrs\n*Recoge en:* La Cocina de Bethy, Cerro del Consuelo #104\n*Quién recoge:* ${recibe()}\n`;
   for (const g of Object.keys(MENU)){
     const l=lineas(g); if(!l.length) continue;
     m+=`\n*${TIT[g]}*\n`+l.join("\n")+"\n";
@@ -1220,12 +1266,14 @@ function pantalla(n){
   const vis=(sel,cond)=>document.querySelectorAll(sel).forEach(e=>e.hidden=!cond(e));
   vis(".p0",()=>n===0); vis(".pe",()=>n===1);
   vis(".pa",e=>n===2 && (!e.classList.contains("tipo") || e.dataset.paso===tipoElegido));
-  vis(".pp",()=>n===3); vis(".pr",()=>n===4); vis(".px",()=>n===5); vis(".pi",()=>n===6); vis(".p2",()=>n===7); vis(".p8",()=>n===8);
+  vis(".pp",()=>n===3); vis(".pr",()=>n===4); vis(".px",()=>n===5); vis(".pi",()=>n===6); vis(".p2",()=>n===7); vis(".p8",()=>n===8); vis(".p9",()=>n===9); vis(".p10",()=>n===10);
   $("cabecera").hidden = false;
-  $("navAtras").hidden = n===0 || (n===8 && registrado);
-  document.querySelector(".barra").hidden = false; document.body.classList.remove("sin-barra");
+  $("navAtras").hidden = n===9 || (n===8 && registrado);
+  document.querySelector(".barra").hidden = n===9 || n===10;
+  document.body.classList.toggle("sin-barra", n===9 || n===10);
+  document.querySelector(".cab .folio").hidden = n===9 || n===10;
   document.querySelector(".barra").classList.toggle("centro", n===8);
-  $("banner").textContent = n===0 ? "Tus datos y día para recoger" : n===1 ? "Elige tu tipo de cena" : n===8 ? "Finalizar" : n===7 ? "Revisa tu pedido" : n===6 ? "Ya casi terminamos" : n===5 ? "Complementos y guarniciones extras" : n===3 ? "Postres y repostería fina" : "Selecciona tu cena navideña";
+  $("banner").textContent = n===9 ? "Bienvenido" : n===10 ? "Consultar mi pedido" : n===0 ? "Tus datos y día para recoger" : n===1 ? "Elige tu tipo de cena" : n===8 ? "Finalizar" : n===7 ? "Revisa tu pedido" : n===6 ? "Ya casi terminamos" : n===5 ? "Complementos y guarniciones extras" : n===3 ? "Postres y repostería fina" : "Selecciona tu cena navideña";
   $("regresarPlatillo").textContent = "← Regresar a complementarios y extras";
   $("extVolver").textContent = tipoElegido==="cenas" ? "← Regresar a tu cena familiar" : "← Regresar a tu porción individual";
   activo = n===2 ? tipoElegido : (PANT_PASO[n]||null);
@@ -1269,7 +1317,8 @@ $("extVolver").addEventListener("click",()=>pantalla(2));
 function clicPaso(p){ const b=document.querySelector(`[data-paso="${p}"] .cuerpo > .continuar`); if(b) b.click(); }
 $("navAtras").addEventListener("click",()=>{
   const n=pantallaActual;
-  if (n===1) pantalla(0);
+  if (n===0 || n===10) pantalla(9);
+  else if (n===1) pantalla(0);
   else if (n===2){ const a=anteriorTipo(tipoElegido); if (a) abrir(a); else pantalla(1); }
   else if (n===5){ const t=tiposMarcados(); if (t.length) abrir(t[t.length-1]); else pantalla(1); }
   else if (n===3) pantalla(5);
@@ -1368,7 +1417,7 @@ function actualizar(){
   { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${registrado ? "Toca el botón azul para pagar con tarjeta de débito o crédito." : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
   guardarPronto();
   pintarSuma();
-  $("folio").textContent=folio();
+  $("folio").textContent=folioCorto || (ocasion() ? "nuevo · "+ocasion().charAt(0)+ocasion().slice(1).toLowerCase() : "nuevo");
   $("total").textContent=fmt(total())+(hayLechon()?" +":"");
   const tieneCena=[...MENU.principales,...MENU.especial,...MENU.individuales,...MENU.extras].some(i=>piezas(i)>0);
   const tienePostre=MENU.postres.some(i=>piezas(i)>0);
@@ -1469,6 +1518,8 @@ function enviarFinal(){
   if (!radio("pago")){ $("avisoFin").textContent="Falta: elige cómo vas a pagar tu anticipo."; $("secPago").scrollIntoView({behavior:"smooth"}); return; }
   if (radio("pago")!=="Tarjeta con Mercado Pago" && !pagoAcordado){ $("avisoFin").textContent="Falta: dinos si estás de acuerdo con pagar en tu banco."; $("pagoAcuerdo").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (espFinActivo() && (!val("espFinProt") || !val("espFinFecha"))){ $("avisoFin").textContent="Falta: elige la proteína y la fecha de tu cena especial."; $("espFinDet").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if (otraActiva() && !otraForma()){ $("avisoFin").textContent="Falta: elige cómo vas a pagar (transferencia u OXXO)."; $("otraOpc").scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  if (otraActiva() && !otraMonto()){ $("avisoFin").textContent="Falta: escribe cuánto vas a pagar."; $("otraMonto").focus(); return; }
   $("avisoFin").textContent="";
   $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
   modoLista(false); $("confirmaModal").hidden=false;
@@ -1507,11 +1558,29 @@ $("modSiguiente").addEventListener("click",()=>{
   $("confirmaModal").hidden=true; modoLista(false);
   modoEdicion=true; irEdicion(colaEdicion.shift());
 });
-$("confirmaOk").addEventListener("click",()=>{
+async function registrarConFolio(datos){
+  if (!SHEET_URL) return null;
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), 12000);
+  try{
+    const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos),signal:ctl.signal});
+    const j=await r.json(); clearTimeout(t); return j;
+  }catch(_){ clearTimeout(t); return null; }
+}
+$("confirmaOk").addEventListener("click",async()=>{
+  const btn=$("confirmaOk"); if (btn.dataset.ocupado) return; btn.dataset.ocupado="1";
+  const txt=btn.textContent; btn.textContent="Guardando tu pedido…"; btn.disabled=true;
+  const w=window.open("","_blank");
+  const j=await registrarConFolio(datosPedido());
+  if (j && j.ok && j.folio) folioCorto=String(j.folio);
+  else registrar(datosPedido());   // respaldo: la hoja no duplica el mismo pedido
+  btn.textContent=txt; btn.disabled=false; delete btn.dataset.ocupado;
   $("confirmaModal").hidden=true;
-  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`,"_blank");
-  registrar(datosPedido());
+  const url=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`;
+  if (w && !w.closed) w.location.href=url; else window.open(url,"_blank");
   registrado=true; guardar(); $("navAtras").hidden=true;
+  $("graciasFin").innerHTML = otraActiva()
+    ? "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después paga con los datos de arriba y <b>mándanos tu comprobante</b> por WhatsApp o súbelo en \"Consultar mi pedido\"."
+    : "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después regresa aquí y <b>paga tu anticipo con el botón azul</b>.";
   $("folioListo").textContent=folio();
   $("graciasFin").hidden=false; $("graciasRosca").hidden=!$("reyes").checked;
   $("btnOtraFecha").hidden = radio("otraReserva")!=="Sí";
@@ -1520,27 +1589,37 @@ $("confirmaOk").addEventListener("click",()=>{
 });
 $("btnOtraFecha").addEventListener("click",()=>{ $("btnOtraFecha").hidden=true; $("graciasFin").hidden=true; nuevoPedido(); });
 var fechasUsadas=[];
-var pagoAcordado=false, comprobante=null, mpPago=null, mpFallo=false, otraCant=false, registrado=false;
-$("otraCantBtn").addEventListener("click",()=>{ otraCant=!otraCant; pintarMP(); guardar(); if (otraCant) $("otraCantBox").scrollIntoView({behavior:"smooth",block:"center"}); });
+var pagoAcordado=false, comprobante=null, mpPago=null, mpFallo=false, otraCant=false, registrado=false, folioCorto="";
+const otraActiva = () => $("otraChk").checked;
+const otraForma = () => radio("otraForma");
+const otraMonto = () => Number(String(val("otraMonto")).replace(/[^\d.]/g,"")) || 0;
+$("otraChk").addEventListener("change",()=>{ pintarMP(); guardarPronto(); if (otraActiva()) $("otraOpc").scrollIntoView({behavior:"smooth",block:"center"}); });
+$("otraMonto").addEventListener("blur",()=>{ const m=otraMonto(); if (m) $("otraMonto").value=fmt(m); });
 function mpAuto(){ return !mpFallo && /^https?:$/.test(location.protocol) && /(lacocinadebethygaytan\.com|netlify\.app)$/.test(location.hostname); }
 function pintarMP(){
   const b=$("mpBtn"), n=$("mpNota"); if(!b||!n) return;
   const a=fmt(anticipo());
-  $("pagoListo").hidden = !registrado || !!mpPago;
+  $("pagoListo").hidden = !registrado;
+  $("folioListo").textContent = folioCorto || folio();
+  $("pagoListoUlt").hidden = otraActiva() || !!mpPago;
+  $("otraOpc").hidden = !otraActiva();
+  $("otraBox").hidden = registrado;
+  { const on = registrado && otraActiva(); $("otraDatos").hidden = !on;
+    if (on){ $("otraMontoTxt").textContent=fmt(otraMonto()); $("otraFormaTxt").textContent=otraForma()||"";
+      document.querySelectorAll("#otraDatos .dat-pago").forEach(d=>d.hidden = d.dataset.forma!==otraForma()); } }
+  if (otraActiva()){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; return; }
   if (mpPago){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ ¡Gracias! Tu anticipo quedó pagado: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}).`; return; }
   if (!registrado){
     b.hidden=true; $("otraCantBtn").hidden=true; $("otraCantBox").hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true;
-    n.hidden=false; n.innerHTML="🔒 <b>Primero confirma tu pedido</b> con el botón verde de abajo. En cuanto lo confirmes, aquí te aparece el botón para pagar tu anticipo."; return;
+    n.hidden=false; n.innerHTML="🔒 <b>Primero confirma tu pedido</b> con el botón verde de abajo. En cuanto lo confirmes, aquí te aparece el botón para pagar tu anticipo con tarjeta."; return;
   }
   b.hidden=false;
   n.hidden=true; n.innerHTML="";
   if (mpAuto()){ b.removeAttribute("target"); b.href="#"; }
   else if (MP_LINK){ b.target="_blank"; b.href=MP_LINK; }
   $("guardaComp").hidden = !(mpFallo||otraCant); $("compBox").hidden = true;
-  $("otraCantBox").hidden = !otraCant; $("otraCantBtn").hidden=false;
-  if (otraCant){ b.hidden=true; n.innerHTML=""; }
-  $("otraCantBtn").textContent = otraCant ? "Mejor pago mi anticipo del 50%" : "¿Quisieras pagar una cantidad diferente?";
+
 }
 $("mpBtn").addEventListener("click",async e=>{
   if (!mpAuto()) return;
@@ -1549,7 +1628,7 @@ $("mpBtn").addEventListener("click",async e=>{
   try{
     guardar();
     const r=await fetch("/api/mp-crear",{method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({monto:anticipo(), pedido:folio(), nombre:val("nombre")})});
+      body:JSON.stringify({monto:anticipo(), pedido:folioCorto||folio(), nombre:val("nombre")})});
     const j=await r.json(); if (!r.ok || !j.url) throw new Error(j.error||"error");
     location.href=j.url;
   }catch(_){
@@ -1606,8 +1685,66 @@ function leerComprobante(f){
     const r=new FileReader(); r.onload=()=>listo(String(r.result).split(",")[1], f.type||"application/pdf", f.name); r.readAsDataURL(f);
   }
 }
+/* ===== Inicio y "Consultar mi pedido" ===== */
+$("btnNuevo").addEventListener("click",()=>pantalla(0));
+$("btnConsultar").addEventListener("click",()=>{ pantalla(10); setTimeout(()=>$("consQ").focus(),300); });
+let consPedido=null, consArchivo=null;
+function pintarConsulta(p){
+  consPedido=p;
+  const oc=p.ocasion ? " · "+p.ocasion : "";
+  const pagado=Number(p.anticipo)||0, total=Number(p.total)||0, resta=Math.max(total-pagado,0);
+  $("consCab").innerHTML=`<span class="cf">Pedido ${esc(p.folio)}</span>${esc(oc)}<br>`+
+    (p.fecha ? `Recoges el <b>${esc(p.fecha)}${p.hora?" a las "+esc(p.hora):""}</b><br>` : "")+
+    (pagado ? `Anticipo pagado: <b>${fmt(pagado)}</b>`+(total?` · Resta: <b>${fmt(resta)}</b>`:"") : `Anticipo pendiente${total?": <b>"+fmt(Math.round(total/2))+"</b>":""}`);
+  $("consDetTxt").textContent = [p.platillos ? "• "+String(p.platillos).split("; ").join("\n• ") : "", p.gravy ? "Gravy: "+p.gravy : "", total ? "Total: "+fmt(total) : "", p.formaPago ? "Forma de pago: "+p.formaPago : ""].filter(Boolean).join("\n\n");
+  $("consDet").open=false; $("consRes").hidden=false; $("consEstado").hidden=true; $("consFile").value=""; consArchivo=null;
+}
+$("consBtn").addEventListener("click",async()=>{
+  const q=val("consQ").trim(); $("consAviso").textContent=""; $("consRes").hidden=true;
+  if (!q){ $("consAviso").textContent="Escribe tu número de orden (por ejemplo BG-154) o tu teléfono."; return; }
+  const b=$("consBtn"), t=b.textContent; b.textContent="Buscando…"; b.disabled=true;
+  try{
+    const r=await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)); const j=await r.json();
+    if (j.ok && j.pedidos && j.pedidos.length) pintarConsulta(j.pedidos[0]);
+    else $("consAviso").textContent="No encontramos ese pedido. Revisa el número o escríbenos por WhatsApp al 618 170 8511.";
+  }catch(_){ $("consAviso").textContent="No pudimos consultar en este momento. Intenta de nuevo en un minuto."; }
+  b.textContent=t; b.disabled=false;
+});
+$("consQ").addEventListener("keydown",e=>{ if (e.key==="Enter") $("consBtn").click(); });
+$("consFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; consArchivo=null; $("consEstado").hidden=true; if(!f) return;
+  const listo=(data,tipo,nombre)=>{ consArchivo={data,tipo,nombre}; };
+  if (f.type.startsWith("image/")){
+    const img=new Image(), u=URL.createObjectURL(f);
+    img.onload=()=>{ const k=Math.min(1,1600/Math.max(img.width,img.height)); const c=document.createElement("canvas");
+      c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(u); listo(c.toDataURL("image/jpeg",0.8).split(",")[1],"image/jpeg",f.name.replace(/\.[^.]+$/,"")+".jpg"); };
+    img.src=u;
+  } else {
+    if (f.size>8e6){ $("consEstado").textContent="El archivo es muy grande (máx. 8 MB)."; $("consEstado").hidden=false; return; }
+    const r=new FileReader(); r.onload=()=>listo(String(r.result).split(",")[1], f.type||"application/pdf", f.name); r.readAsDataURL(f);
+  }
+});
+$("consEnviar").addEventListener("click",async()=>{
+  const e=$("consEstado"); e.hidden=false; e.style.color="#b3261e";
+  if (!consPedido){ e.textContent="Primero busca tu pedido."; return; }
+  if (!consArchivo){ e.textContent="Elige la foto o el PDF de tu comprobante."; return; }
+  const b=$("consEnviar"), t=b.textContent; b.textContent="Enviando…"; b.disabled=true;
+  try{
+    const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({tipo:"comprobante", folio:consPedido.folio, comprobante:consArchivo})});
+    const j=await r.json();
+    if (j.ok){ e.style.color="#16803f"; e.textContent="✅ ¡Listo! Recibimos tu comprobante para el pedido "+consPedido.folio+". Bethy lo revisará."; $("consFile").value=""; consArchivo=null; }
+    else e.textContent="No se pudo guardar tu comprobante. Mándalo por WhatsApp al 618 170 8511.";
+  }catch(_){ e.textContent="No se pudo enviar. Revisa tu internet o mándalo por WhatsApp al 618 170 8511."; }
+  b.textContent=t; b.disabled=false;
+});
+
 function nuevoPedido(){
   fechasUsadas.push(diaTexto());
+  if (FOLIO!=="—") FOLIO = FOLIO.replace(/-\d+$/,"") + "-" + (fechasUsadas.length+1);
+  registrado=false; folioCorto=""; $("otraChk").checked=false; $("otraMonto").value="";
+  document.querySelectorAll('input[name="otraForma"]').forEach(e=>e.checked=false);
   document.querySelectorAll("select[data-kgkey]").forEach(x=>x.value="0");
   Object.keys(cant).forEach(k=>{ if(cant[k]){ cant[k]=0; const o=$("c-"+k); if(o){ o.textContent=0; const r=o.closest(".opt"); if(r) r.classList.remove("on"); } } });
   document.querySelectorAll(".item.on").forEach(e=>e.classList.remove("on"));
@@ -1646,7 +1783,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked, donacionTxt:$("donacion").checked ? val("donacionTxt") : "",
-    total:total(), porCotizar:hayLechon(), formaPago:radio("pago")+(mpPago?"":" (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago: otraActiva() ? `${otraForma()} · otra cantidad ${fmt(otraMonto())} (por pagar)` : radio("pago")+(mpPago?"":" (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
@@ -1693,7 +1830,7 @@ function guardar(){
       else if (e.type==="checkbox"){ if(e.id) campos["c:"+e.id]=e.checked; else if(e.classList.contains("ayuda")) campos["a:"+e.value]=e.checked; }
       else if (e.id && e.type!=="file") campos["v:"+e.id]=e.value;
     });
-    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), fechasUsadas, campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd, pagoAcordado, mpPago, mpFallo, otraCant, registrado}));
+    localStorage.setItem(LS_KEY, JSON.stringify({t:Date.now(), fechasUsadas, campos, cant, gravySel, sel, KGCOT, FOLIO, tipoElegido, pant:pantallaActual, contactoListo, preguntadoInd, pagoAcordado, mpPago, mpFallo, otraCant, registrado, folioCorto}));
   }catch(_){}
 }
 function borrarGuardado(){ enviado=true; try{ localStorage.removeItem(LS_KEY); }catch(_){} }
@@ -1741,7 +1878,7 @@ function restaurar(){
         $("pagoDimo").hidden = !(pagoAcordado && f==="DiMo");
         $("compBox").hidden = !(pagoAcordado || (f==="Tarjeta con Mercado Pago" && mpFallo));
         pintarMP(); } }
-    if (d.mpPago) mpPago=d.mpPago; mpFallo=!!d.mpFallo; otraCant=!!d.otraCant; registrado=!!d.registrado;
+    if (d.mpPago) mpPago=d.mpPago; mpFallo=!!d.mpFallo; otraCant=false; registrado=!!d.registrado; folioCorto=d.folioCorto||"";
     pintarGravy();
   }catch(_){}
   restaurando=false;
@@ -1758,7 +1895,7 @@ function restaurar(){
   }
   $("fecha").insertAdjacentHTML("beforeend", op.join("")); }
 llenarHoras();
-pantalla(0);
+pantalla(9);
 restaurar();
 window.scrollTo(0,0);
 revisarRegresoMP();
