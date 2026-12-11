@@ -363,6 +363,9 @@
   .inicio-btn{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;background:#fff;border:2px solid var(--linea);border-radius:16px;padding:26px 12px;margin:0 0 16px;font:inherit;font-size:20px;font-weight:800;color:var(--rojo-osc);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.06)}
   .inicio-btn span{font-size:40px;line-height:1}
   .inicio-btn:hover,.inicio-btn:focus-visible{border-color:var(--wa)}
+  .bg-pref{display:flex;align-items:stretch;border:1px solid #d3c7bb;border-radius:10px;overflow:hidden;background:#fff;max-width:200px}
+  .bg-pref span{display:flex;align-items:center;padding:0 10px;background:#f3efe6;font-weight:800;font-size:18px;color:var(--rojo-osc)}
+  .bg-pref input{border:0!important;border-radius:0!important;font-size:18px!important;font-weight:700;letter-spacing:1px}
   .cons-ok{background:#eaf7ee;border:2px solid #16803f;border-radius:10px;padding:12px;color:#14532d;font-size:15.5px;margin:10px 0}
   .cons-ok .cf{font-size:22px;font-weight:900;color:var(--rojo-osc)}
   .folio-grande{display:block;font-size:30px;font-weight:900;color:var(--rojo-osc);letter-spacing:.5px;margin:2px 0}
@@ -452,8 +455,11 @@
 
   <section class="p10" id="secConsulta" hidden>
     <h2>Consultar mi pedido</h2>
-    <label class="campo" for="consQ" style="margin-top:0">Tu número de orden o tu teléfono</label>
-    <input type="text" id="consQ" placeholder="BG-154 ó 618 000 0000" autocomplete="off">
+    <label class="campo" for="consNum" style="margin-top:0">Tu número de orden</label>
+    <div class="bg-pref"><span>BG-</span><input type="text" id="consNum" inputmode="numeric" maxlength="3" placeholder="154" autocomplete="off"></div>
+    <p class="nota" style="text-align:center;margin:8px 0 0">— o —</p>
+    <label class="campo" for="consTel" style="margin-top:4px">Tu teléfono (10 dígitos)</label>
+    <input type="tel" id="consTel" inputmode="numeric" maxlength="10" placeholder="6180000000" autocomplete="tel">
     <button type="button" class="continuar" id="consBtn">Ver mi pedido</button>
     <p class="aviso-paso" id="consAviso"></p>
     <div id="consRes" hidden>
@@ -1687,7 +1693,7 @@ function leerComprobante(f){
 }
 /* ===== Inicio y "Consultar mi pedido" ===== */
 $("btnNuevo").addEventListener("click",()=>pantalla(0));
-$("btnConsultar").addEventListener("click",()=>{ pantalla(10); setTimeout(()=>$("consQ").focus(),300); });
+$("btnConsultar").addEventListener("click",()=>{ pantalla(10); setTimeout(()=>$("consNum").focus(),300); });
 let consPedido=null, consArchivo=null;
 function pintarConsulta(p){
   consPedido=p;
@@ -1700,17 +1706,22 @@ function pintarConsulta(p){
   $("consDet").open=false; $("consRes").hidden=false; $("consEstado").hidden=true; $("consFile").value=""; consArchivo=null;
 }
 $("consBtn").addEventListener("click",async()=>{
-  const q=val("consQ").trim(); $("consAviso").textContent=""; $("consRes").hidden=true;
-  if (!q){ $("consAviso").textContent="Escribe tu número de orden (por ejemplo BG-154) o tu teléfono."; return; }
+  const num=val("consNum").replace(/\D/g,""), tel=val("consTel").replace(/\D/g,"");
+  $("consAviso").textContent=""; $("consRes").hidden=true;
+  if (!num && tel.length!==10){ $("consAviso").textContent = tel ? "El teléfono debe tener 10 dígitos." : "Escribe tu número de orden o tu teléfono."; return; }
+  const q = num ? "BG-"+num : tel;
   const b=$("consBtn"), t=b.textContent; b.textContent="Buscando…"; b.disabled=true;
   try{
-    const r=await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)); const j=await r.json();
+    const r=await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)+"&t="+Date.now()); const j=await r.json();
     if (j.ok && j.pedidos && j.pedidos.length) pintarConsulta(j.pedidos[0]);
     else $("consAviso").textContent="No encontramos ese pedido. Revisa el número o escríbenos por WhatsApp al 618 170 8511.";
   }catch(_){ $("consAviso").textContent="No pudimos consultar en este momento. Intenta de nuevo en un minuto."; }
   b.textContent=t; b.disabled=false;
 });
-$("consQ").addEventListener("keydown",e=>{ if (e.key==="Enter") $("consBtn").click(); });
+["consNum","consTel"].forEach(id=>{
+  $(id).addEventListener("input",e=>{ e.target.value=e.target.value.replace(/\D/g,""); });
+  $(id).addEventListener("keydown",e=>{ if (e.key==="Enter") $("consBtn").click(); });
+});
 $("consFile").addEventListener("change",e=>{
   const f=e.target.files[0]; consArchivo=null; $("consEstado").hidden=true; if(!f) return;
   const listo=(data,tipo,nombre)=>{ consArchivo={data,tipo,nombre}; };
