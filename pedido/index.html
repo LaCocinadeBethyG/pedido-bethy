@@ -658,10 +658,10 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <p class="aviso-conf" id="avisoConfirma">🔒 <b>Primero confirma tu pedido</b> con el botón verde de abajo: se envía a WhatsApp y regresas aquí para pagar.</p>
+    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
-    <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido.</p>
+    <p class="nota" id="avisoConfirma" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Con el <b>botón verde de abajo</b> se envía tu pedido a WhatsApp y regresas aquí para pagar.</p>
     <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
@@ -684,7 +684,6 @@
         <div class="cuenta"><div><b>🏦 Transferencia a este número</b><span>2242 1701 9006 5468</span><small style="display:block;font-size:12.5px;color:#6a615d">También puedes dictarlo en la caja de OXXO.</small></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div>
       </div>
     </details>
-    <div class="aviso-item" style="margin:14px 0 0">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <div id="pagoAcuerdo" class="panel" hidden>
       <p class="nota" style="font-size:16px">🏦 Esta opción requiere que salgas del formulario, hagas tu pago en tu banco y regreses a subir el comprobante. <b>¿Estás de acuerdo?</b></p>
       <div class="fila" style="display:flex;gap:8px;margin-top:8px">
