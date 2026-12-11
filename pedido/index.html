@@ -662,7 +662,7 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <div class="aviso-pago">
+    <div class="aviso-pago" id="avisoDemanda">
       <p><b>📢 Querido comensal, gracias por tu preferencia.</b></p>
       <p>Asignamos un número de pedido con depósito del 50%.</p>
       <p><b>Sin depósito no hay reservación.</b></p>
@@ -1639,6 +1639,7 @@ function pintarMP(){
   $("folioListo").textContent = folioCorto || folio();
   $("pagoListoUlt").hidden = !!mpPago;
   $("avisoConfirma").hidden = registrado;
+  $("avisoDemanda").hidden = registrado;
   $("montoAnticipo").hidden = !registrado;
   $("otraDatos").hidden = !registrado || !!mpPago;
   $("mpTit").hidden = !registrado || !!mpPago;
