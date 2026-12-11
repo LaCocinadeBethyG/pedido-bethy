@@ -449,7 +449,7 @@
 <main>
   <!-- ================= HABLAR CON UNA PERSONA (siempre arriba) ================= -->
   <!-- ================= PANTALLA 0: PORTADA ================= -->
-  <p class="nota" id="demoAviso" hidden style="background:#fff3cd;border:1px solid #e0b84a;border-radius:8px;padding:8px 10px;color:#6b4a00;margin:10px 0 0">🧪 <b>Vista de prueba:</b> aquí no se guarda nada en la hoja. La consulta muestra un pedido de ejemplo con el número que escribas (no lee tus pedidos reales) y el folio sale como BG-154.</p>
+  <p class="nota" id="demoAviso" hidden style="background:#fff3cd;border:1px solid #e0b84a;border-radius:8px;padding:8px 10px;color:#6b4a00;margin:10px 0 0">🧪 <b>Vista de prueba:</b> aquí no se guarda nada en la hoja. La consulta muestra un pedido de ejemplo con el número que escribas (no lee tus pedidos reales) y el folio sale como BG-155.</p>
   <section class="p9 inicio" id="secInicio" hidden>
     <p class="inicio-tit">¿Qué quieres hacer?</p>
     <button type="button" class="inicio-btn" id="btnNuevo"><span>🎄</span>Hacer un pedido nuevo</button>
@@ -1591,9 +1591,14 @@ $("confirmaOk").addEventListener("click",async()=>{
   const btn=$("confirmaOk"); if (btn.dataset.ocupado) return; btn.dataset.ocupado="1";
   const txt=btn.textContent; btn.textContent="Guardando tu pedido…"; btn.disabled=true;
   const w=window.open("","_blank");
-  const j=await registrarConFolio(datosPedido());
-  if (j && j.ok && j.folio) folioCorto=String(j.folio);
-  else { registrar(datosPedido()); folioCorto = await buscarFolioPorTel() || ""; }   // respaldo: la hoja no duplica el mismo pedido
+  // 1) Apartar el folio al instante (rápido); 2) mandar los datos completos sin esperar.
+  let rv = DEMO ? {ok:true, folio:"BG-155"} : await leerScript("accion=reservar&ref="+encodeURIComponent(folio())+"&nombre="+encodeURIComponent(val("nombre"))+"&tel="+encodeURIComponent(val("tel")));
+  if (rv && rv.ok && rv.folio){ folioCorto=String(rv.folio); if (!DEMO) registrar(datosPedido()); }
+  else {
+    const j=await registrarConFolio(datosPedido());
+    if (j && j.ok && j.folio) folioCorto=String(j.folio);
+    else { registrar(datosPedido()); folioCorto = await buscarFolioPorTel() || ""; }   // respaldo: la hoja no duplica el mismo pedido
+  }
   btn.textContent=txt; btn.disabled=false; delete btn.dataset.ocupado;
   $("confirmaModal").hidden=true;
   const url=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`;
