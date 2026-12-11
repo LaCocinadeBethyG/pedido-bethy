@@ -674,7 +674,10 @@
       <p><b>📢 Querido comensal, gracias por tu preferencia.</b></p>
       <p>Asignamos un número de pedido con depósito del 50%. <b>Sin depósito no hay reservación.</b></p>
     </div>
-    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de orden es<span class="folio-grande" id="folioListo"></span><span id="pagoListoUlt"><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena y <b>guarda captura de tu comprobante</b>.</span></div>
+    <div id="pagoListo" class="pago-listo" hidden>
+      <div id="pagoListoUlt"><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena y abrir tu número de orden.<br>Recuerda <b>guardar captura de tu comprobante</b>.</div>
+      <div id="pagoListoFin" hidden><b>¡Muchas gracias por tu preferencia!</b><br>Este es tu número de orden:<span class="folio-grande" id="folioListo"></span>Guárdalo para que consultes tu orden o actualices algún dato, como subir tu comprobante.</div>
+    </div>
     <p class="anticipo" id="montoAnticipo"></p>
     <div class="aviso-pago aviso-verde" id="avisoConfirma">
       <p><b>👇 Con el botón verde de abajo se envía tu pedido a WhatsApp.</b></p>
@@ -736,7 +739,7 @@
 
   <section class="p8" id="secAyuda" hidden>
     <details class="grupo-ayuda" id="grupoAyuda">
-    <summary><h2>🎄 Hagamos una maravillosa Navidad 🎁</h2><span class="sum-sub">Toca para ver más</span></summary>
+    <summary><span class="sum-sub" style="margin:0 0 2px">Toca para ver más</span><h2>🎄 Hagamos una maravillosa Navidad 🎁</h2></summary>
     <details class="opc-q">
       <summary>¿Necesitas ayuda con algo más para tus festividades?</summary>
       <div class="opc-cuerpo">
@@ -1437,10 +1440,10 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${mpPago ? "¡Gracias! Ya recibimos tu anticipo." : registrado ? (radio("miPago")==="Depósito o transferencia" ? "Págalo en OXXO con el QR o por transferencia a la cuenta de abajo." : "Toca el botón azul para pagar con tarjeta de débito o crédito.") : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${mpPago ? "" : registrado ? (radio("miPago")==="Depósito o transferencia" ? "Págalo en OXXO con el QR o por transferencia a la cuenta de abajo." : "Toca el botón azul para pagar con tarjeta de débito o crédito.") : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
   guardarPronto();
   pintarSuma();
-  $("folio").textContent=folioCorto || (ocasion() ? "nuevo · "+ocasion().charAt(0)+ocasion().slice(1).toLowerCase() : "nuevo");
+  $("folio").textContent=(folioCorto && (mpPago || !registrado)) ? folioCorto : registrado ? "en proceso" : (ocasion() ? "nuevo · "+ocasion().charAt(0)+ocasion().slice(1).toLowerCase() : "nuevo");
   $("total").textContent=fmt(total())+(hayLechon()?" +":"");
   const tieneCena=[...MENU.principales,...MENU.especial,...MENU.individuales,...MENU.extras].some(i=>piezas(i)>0);
   const tienePostre=MENU.postres.some(i=>piezas(i)>0);
@@ -1658,6 +1661,7 @@ function pintarMP(){
   $("pagoListo").hidden = !registrado;
   $("folioListo").textContent = folioCorto || folio();
   $("pagoListoUlt").hidden = !!mpPago;
+  $("pagoListoFin").hidden = !mpPago;
   $("avisoConfirma").hidden = registrado;
   $("avisoDemanda").hidden = registrado;
   $("montoAnticipo").hidden = !registrado;
