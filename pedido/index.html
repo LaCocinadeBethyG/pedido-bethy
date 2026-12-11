@@ -375,6 +375,9 @@
   .dat-pago{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
   .dat-pago h3{margin:0 0 4px;font-size:15px;color:var(--rojo-osc)}
   .qr-oxxo{display:block;width:200px;max-width:70%;margin:8px auto 4px;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;image-rendering:pixelated}
+  .aviso-pago{background:#fff8e1;border:1.5px solid #e9c46a;border-radius:12px;padding:12px 16px;margin:0 0 12px;color:#5c4300;font-size:15.5px;line-height:1.45;text-align:justify;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  .aviso-pago p{margin:0}
+  .aviso-pago p + p{margin-top:8px}
   .aviso-conf{background:#fff3cd;border:1px solid #e0b84a;border-radius:10px;padding:10px 12px;color:#6b4a00;font-size:15.5px;margin:0 0 10px}
   .pago-tit{margin:4px 0 8px;font-size:16px;color:var(--rojo-osc)}
   .pago-listo{background:#eaf7ee;border:2px solid #16803f;border-radius:10px;padding:10px 12px;color:#14532d;margin:0 0 10px;font-size:15.5px}
@@ -658,10 +661,17 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Querido comensal, gracias por tu preferencia.</b> Asignamos un número de pedido con depósito del 50%. <b>Sin depósito no hay reservación.</b></div>
+    <div class="aviso-pago">
+      <p><b>📢 Querido comensal, gracias por tu preferencia.</b></p>
+      <p>Asignamos un número de pedido con depósito del 50%.</p>
+      <p><b>Sin depósito no hay reservación.</b></p>
+    </div>
     <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
-    <p class="nota" id="avisoConfirma" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Con el <b>botón verde de abajo</b> se envía tu pedido a WhatsApp y regresas aquí para pagar.</p>
+    <div class="aviso-pago" id="avisoConfirma">
+      <p>👇 Con el <b>botón verde de abajo</b> se envía tu pedido a WhatsApp.</p>
+      <p>Después regresas aquí para pagar.</p>
+    </div>
     <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
@@ -1628,6 +1638,7 @@ function pintarMP(){
   $("folioListo").textContent = folioCorto || folio();
   $("pagoListoUlt").hidden = !!mpPago;
   $("avisoConfirma").hidden = registrado;
+  $("montoAnticipo").hidden = !registrado;
   $("otraDatos").hidden = !registrado || !!mpPago;
   $("mpTit").hidden = !registrado || !!mpPago;
   if (mpPago){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
