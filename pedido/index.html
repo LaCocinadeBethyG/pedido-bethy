@@ -1561,11 +1561,31 @@ const DEMO = !/(lacocinadebethygaytan\.com|netlify\.app)$/.test(location.hostnam
 async function registrarConFolio(datos){
   if (DEMO) return {ok:true, folio:"BG-154"};
   if (!SHEET_URL) return null;
-  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), 12000);
+  const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), 25000);
   try{
     const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos),signal:ctl.signal});
     const j=await r.json(); clearTimeout(t); return j;
   }catch(_){ clearTimeout(t); return null; }
+}
+/* Lee del script de Google: primero fetch; si el navegador lo bloquea, por JSONP. */
+async function leerScript(params){
+  const url=SHEET_URL+"?"+params+"&t="+Date.now();
+  try{ return await (await fetch(url)).json(); }catch(_){}
+  return await new Promise(res=>{
+    const cb="cbBethy"+Date.now()+Math.floor(Math.random()*1e4), sc=document.createElement("script");
+    const fin=v=>{ try{ delete window[cb]; }catch(_){ window[cb]=undefined; } sc.remove(); res(v); };
+    window[cb]=fin; sc.onerror=()=>fin(null); setTimeout(()=>fin(null), 12000);
+    sc.src=url+"&callback="+cb; document.head.appendChild(sc);
+  });
+}
+async function buscarFolioPorTel(){
+  const tel=String(val("tel")).replace(/\D/g,"").slice(-10); if (tel.length<10 || DEMO) return "";
+  for (let i=0;i<5;i++){
+    await new Promise(r=>setTimeout(r, 2500));
+    try{ const j=await leerScript("accion=consulta&q="+tel) || {};
+      const p=(j.pedidos||[])[0]; if (p && /^BG-\d{1,3}$/.test(p.folio)) return p.folio; }catch(_){}
+  }
+  return "";
 }
 $("confirmaOk").addEventListener("click",async()=>{
   const btn=$("confirmaOk"); if (btn.dataset.ocupado) return; btn.dataset.ocupado="1";
@@ -1573,7 +1593,7 @@ $("confirmaOk").addEventListener("click",async()=>{
   const w=window.open("","_blank");
   const j=await registrarConFolio(datosPedido());
   if (j && j.ok && j.folio) folioCorto=String(j.folio);
-  else registrar(datosPedido());   // respaldo: la hoja no duplica el mismo pedido
+  else { registrar(datosPedido()); folioCorto = await buscarFolioPorTel() || ""; }   // respaldo: la hoja no duplica el mismo pedido
   btn.textContent=txt; btn.disabled=false; delete btn.dataset.ocupado;
   $("confirmaModal").hidden=true;
   const url=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`;
@@ -1706,7 +1726,8 @@ $("consBtn").addEventListener("click",async()=>{
   try{
     const j = DEMO ? {ok:true, pedidos:[{folio: num ? "BG-"+num : "BG-000", ocasion:"Navidad (ejemplo)", fecha:"23 de diciembre", hora:"18:00", total:3200, anticipo:1600,
         platillos:"Pedido de ejemplo: en la vista de prueba no se leen los pedidos reales", gravy:"", formaPago:"Ejemplo"}]}
-      : await (await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)+"&t="+Date.now())).json();
+      : (await leerScript("accion=consulta&q="+encodeURIComponent(q)));
+    if (!j) throw new Error("sin respuesta");
     if (j.ok && j.pedidos && j.pedidos.length) pintarConsulta(j.pedidos[0]);
     else $("consAviso").textContent="No encontramos ese pedido. Revisa el número o escríbenos por WhatsApp al 618 170 8511.";
   }catch(_){ $("consAviso").textContent="No pudimos consultar en este momento. Intenta de nuevo en un minuto."; }
@@ -1779,7 +1800,7 @@ const TEL_ATENCION = "526181708511";
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbyqx39EXoeQlDGPUaV7CabtyNwXyZJn5X81uljrg_830Oe-4JfEvwPDIR11iY-GEMi0Cg/exec";   // pegar aquí la URL /exec de la aplicación web
 function registrar(datos){
   if (!SHEET_URL) return;
-  try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos)}); }catch(_){}
+  try{ fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(datos)}).catch(()=>{}); }catch(_){}
 }
 function datosPedido(){
   const plat=[]; for (const g of Object.keys(MENU)) lineas(g).forEach(l=>plat.push(l.replace(/^•\s*/,"")));
