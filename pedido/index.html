@@ -1437,7 +1437,7 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${registrado ? (radio("miPago")==="Depósito o transferencia" ? "Págalo en OXXO con el QR o por transferencia a la cuenta de abajo." : "Toca el botón azul para pagar con tarjeta de débito o crédito.") : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${mpPago ? "¡Gracias! Ya recibimos tu anticipo." : registrado ? (radio("miPago")==="Depósito o transferencia" ? "Págalo en OXXO con el QR o por transferencia a la cuenta de abajo." : "Toca el botón azul para pagar con tarjeta de débito o crédito.") : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
   guardarPronto();
   pintarSuma();
   $("folio").textContent=folioCorto || (ocasion() ? "nuevo · "+ocasion().charAt(0)+ocasion().slice(1).toLowerCase() : "nuevo");
@@ -1545,7 +1545,7 @@ function enviarFinal(){
   if (otraActiva() && !otraMonto()){ $("avisoFin").textContent="Falta: escribe cuánto vas a pagar."; $("otraMonto").focus(); return; }
   $("avisoFin").textContent="";
   const vista = folioCorto ? mensaje() : mensaje().replace(/🎄 \*ORDEN [^\n]*\n/, "🎄 *La NUEVA cocina de Bethy*\n_Tu número de orden te lo damos al confirmar._\n");
-  $("confirmaTexto").innerHTML = depRojo(esc(vista).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
+  $("confirmaTexto").innerHTML = depRojo(esc(vista).replace(/\*([^*\n]+)\*/g,"<b>$1</b>").replace(/(^|\n)_([^_\n]+)_/g,"$1<i>$2</i>"));
   modoLista(false); $("confirmaModal").hidden=false;
   $("roscaMsg").hidden = true; // aviso de Rosca pausado por ahora
 
