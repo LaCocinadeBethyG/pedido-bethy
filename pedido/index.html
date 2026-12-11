@@ -377,6 +377,7 @@
   .qr-oxxo{display:block;width:200px;max-width:70%;margin:8px auto 4px;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;image-rendering:pixelated}
   .aviso-pago{background:#fff8e1;border:1.5px solid #e9c46a;border-radius:12px;padding:12px 16px;margin:0 0 12px;color:#5c4300;font-size:15.5px;line-height:1.45;text-align:justify;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .aviso-pago p{margin:0}
+  .aviso-verde{background:#eaf7ee;border-color:#8cc8a0;color:#14532d}
   .aviso-pago p + p{margin-top:8px}
   .aviso-conf{background:#fff3cd;border:1px solid #e0b84a;border-radius:10px;padding:10px 12px;color:#6b4a00;font-size:15.5px;margin:0 0 10px}
   .pago-tit{margin:4px 0 8px;font-size:16px;color:var(--rojo-osc)}
@@ -668,9 +669,9 @@
     </div>
     <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
-    <div class="aviso-pago" id="avisoConfirma">
-      <p>👇 Con el <b>botón verde de abajo</b> se envía tu pedido a WhatsApp.</p>
-      <p>Después regresas aquí para pagar.</p>
+    <div class="aviso-pago aviso-verde" id="avisoConfirma">
+      <p><b>👇 Con el botón verde de abajo se envía tu pedido a WhatsApp.</b></p>
+      <p><b>El formulario te regresa aquí para pagar.</b></p>
     </div>
     <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
