@@ -377,6 +377,14 @@
   .qr-oxxo{display:block;width:200px;max-width:70%;margin:8px auto 4px;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;image-rendering:pixelated}
   .aviso-pago{background:#fff8e1;border:1.5px solid #e9c46a;border-radius:12px;padding:12px 16px;margin:0 0 12px;color:#5c4300;font-size:15.5px;line-height:1.45;text-align:justify;box-shadow:0 1px 3px rgba(0,0,0,.05)}
   .aviso-pago p{margin:0}
+  .forma-sel{margin-top:12px;border:2px solid var(--wa);background:#f1faf3;border-radius:12px;padding:10px 12px}
+  .forma-sel h3{margin:0 0 6px;font-size:16px;color:var(--rojo-osc)}
+  .fs-op{display:flex;align-items:center;gap:10px;padding:9px 4px;cursor:pointer;font-size:16px;font-weight:600;position:relative}
+  .fs-op input{position:absolute;opacity:0;width:1px;height:1px}
+  .fs-caja{width:24px;height:24px;flex:none;border:2px solid #b8aea4;border-radius:6px;background:#fff;position:relative}
+  .fs-op input:checked + .fs-caja{background:var(--wa);border-color:var(--wa)}
+  .fs-op input:checked + .fs-caja::after{content:"";position:absolute;left:7px;top:2px;width:6px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .fs-op input:focus-visible + .fs-caja{outline:3px solid #9fd8b0;outline-offset:2px}
   .aviso-verde{background:#eaf7ee;border-color:#8cc8a0;color:#14532d}
   .aviso-pago p + p{margin-top:8px}
   .aviso-conf{background:#fff3cd;border:1px solid #e0b84a;border-radius:10px;padding:10px 12px;color:#6b4a00;font-size:15.5px;margin:0 0 10px}
@@ -664,8 +672,7 @@
     <h2>Forma de pago *</h2>
     <div class="aviso-pago" id="avisoDemanda">
       <p><b>📢 Querido comensal, gracias por tu preferencia.</b></p>
-      <p>Asignamos un número de pedido con depósito del 50%.</p>
-      <p><b>Sin depósito no hay reservación.</b></p>
+      <p>Asignamos un número de pedido con depósito del 50%. <b>Sin depósito no hay reservación.</b></p>
     </div>
     <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de orden es<span class="folio-grande" id="folioListo"></span><span id="pagoListoUlt"><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena y <b>guarda captura de tu comprobante</b>.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
@@ -687,7 +694,7 @@
       <p class="nota guarda-comp" id="guardaComp" hidden>💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
     </div>
     <details class="opc-q" id="otraDatos" hidden>
-      <summary>¿Quieres pagar otra cantidad?<span class="sum-sub">En OXXO con el QR o por transferencia.</span></summary>
+      <summary><span id="otraSumTit">¿Quieres pagar otra cantidad?</span><span class="sum-sub" id="otraSumSub">En OXXO con el QR o por transferencia.</span></summary>
       <div class="opc-cuerpo">
         <p class="nota" style="margin:0 0 6px">A nombre de <b>Beatriz Aviles Mercado</b> (cuenta Spin). Después mándanos tu comprobante por WhatsApp o súbelo en "Consultar mi pedido".</p>
         <p class="nota" style="margin:0;text-align:center"><b>🏪 Muestra este QR en la caja de OXXO</b></p>
@@ -791,10 +798,17 @@
 
 <div class="persona-fondo aviso24" id="confirmaModal" hidden>
   <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="tConf">
+    <button type="button" class="cerrar" id="confirmaCerrar" aria-label="Cerrar">×</button>
     <h2 id="tConf">Tu pedido completo</h2>
     <p class="nota" style="margin:0 0 8px">Revisa que todo esté bien. Al tocar "Pedido confirmado, OK" se abre WhatsApp para mandárselo a Bethy.</p>
     <div class="resumen-final conf-texto" id="confirmaTexto"></div>
     <p class="rosca-msg" id="roscaMsg" hidden>👑 Despreocúpate, nosotros el día primero te recordamos para que hagas tu pedido de la deliciosísima Rosca de Reyes.</p>
+    <div class="forma-sel" id="formaSel">
+      <h3>Mi forma de pago *</h3>
+      <label class="fs-op"><input type="radio" name="miPago" value="Pago en línea (Mercado Pago)"><span class="fs-caja" aria-hidden="true"></span><span>💳 Pago en línea · Mercado Pago</span></label>
+      <label class="fs-op"><input type="radio" name="miPago" value="Depósito o transferencia"><span class="fs-caja" aria-hidden="true"></span><span>🏦 Depósito o transferencia</span></label>
+      <p class="aviso-paso" id="formaFalta"></p>
+    </div>
     <div class="mapa-box">
       <p class="nota" style="margin:10px 0 6px"><b>📍 Recoges en:</b> <a class="mapa-liga" href="https://www.google.com/maps/search/?api=1&query=Cerro%20del%20Consuelo%20104%2C%20Lomas%20del%20Parque%2C%20Durango%2C%20Dgo." target="_blank" rel="noopener">La Cocina de Bethy, Cerro del Consuelo #104, Lomas del Parque, Durango</a></p>
     </div>
@@ -1143,6 +1157,7 @@ function pagoTexto(){
   let t=`\n*Forma de pago:* ${f}\n`;
   if (f==="Tarjeta con Mercado Pago" && mpPago) t+=`✅ *Anticipo pagado con Mercado Pago:* ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id})\n`;
   else if (f==="Tarjeta con Mercado Pago" && otraCant) t+=`💳 *Pagué una cantidad diferente* con la liga de Mercado Pago. Te mando mi comprobante en este chat.\n`;
+  else if (f==="Tarjeta con Mercado Pago" && !comprobante && radio("miPago")) t+=`💳 *Mi forma de pago:* ${radio("miPago")}. Pago mi anticipo de ${fmt(anticipo())} en cuanto mande esta confirmación.\n`;
   else if (f==="Tarjeta con Mercado Pago" && !comprobante) t+=`💳 *Mi anticipo de ${fmt(anticipo())} lo pago en el formulario* en cuanto mande esta confirmación (Mercado Pago, OXXO o transferencia).\n`;
   else if (comprobante) t+=`✅ *Ya pagué mi anticipo* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
   else t+=`✅ *Ya pagué mi anticipo.* Te mando mi comprobante en este chat.\n`;
@@ -1422,7 +1437,7 @@ function pintarSuma(){
 function actualizar(){
   pintarMP();
 
-  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${registrado ? "Toca el botón azul para pagar con tarjeta de débito o crédito." : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
+  { const a=$("montoAnticipo"); if(a) a.innerHTML = hayPedido() ? `Tu anticipo (50%): ${fmt(anticipo())}${depEsp()?`<small class="ant-nota">Incluye ${fmt(depEsp())} del apartado de tu cena especial.</small>`:""}<small class="ant-nota">${registrado ? (radio("miPago")==="Depósito o transferencia" ? "Págalo en OXXO con el QR o por transferencia a la cuenta de abajo." : "Toca el botón azul para pagar con tarjeta de débito o crédito.") : "Lo pagas con tarjeta de débito o crédito en cuanto confirmes tu pedido."}</small>` : ""; }
   guardarPronto();
   pintarSuma();
   $("folio").textContent=folioCorto || (ocasion() ? "nuevo · "+ocasion().charAt(0)+ocasion().slice(1).toLowerCase() : "nuevo");
@@ -1529,15 +1544,17 @@ function enviarFinal(){
   if (otraActiva() && !otraForma()){ $("avisoFin").textContent="Falta: elige cómo vas a pagar (transferencia u OXXO)."; $("otraOpc").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   if (otraActiva() && !otraMonto()){ $("avisoFin").textContent="Falta: escribe cuánto vas a pagar."; $("otraMonto").focus(); return; }
   $("avisoFin").textContent="";
-  $("confirmaTexto").innerHTML = depRojo(esc(mensaje()).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
+  const vista = folioCorto ? mensaje() : mensaje().replace(/🎄 \*ORDEN [^\n]*\n/, "🎄 *La NUEVA cocina de Bethy*\n_Tu número de orden te lo damos al confirmar._\n");
+  $("confirmaTexto").innerHTML = depRojo(esc(vista).replace(/\*([^*\n]+)\*/g,"<b>$1</b>"));
   modoLista(false); $("confirmaModal").hidden=false;
-  $("roscaMsg").hidden = !$("reyes").checked;
+  $("roscaMsg").hidden = true; // aviso de Rosca pausado por ahora
 
 }
 function modoLista(on){
   $("modifLinks").hidden=!on; $("modFalta").hidden=true;
   ["confirmaTexto","roscaMsg"].forEach(id=>{ if(on) $(id).dataset.oc=$(id).hidden?"1":""; $(id).hidden = on ? true : $(id).dataset.oc==="1"; });
   document.querySelector("#confirmaModal .mapa-box").hidden=on;
+  $("formaSel").hidden=on;
   document.querySelector("#confirmaModal .conf-botones").hidden=on;
   if (on){
     const t=tiposMarcados();
@@ -1546,6 +1563,8 @@ function modoLista(on){
   }
 }
 $("confirmaVolver").addEventListener("click",()=>modoLista(true));
+$("confirmaCerrar").addEventListener("click",()=>{ modoLista(false); $("confirmaModal").hidden=true; });
+document.querySelectorAll('input[name="miPago"]').forEach(e=>e.addEventListener("change",()=>{ $("formaFalta").textContent=""; }));
 $("modCancelar").addEventListener("click",()=>modoLista(false));
 const ORDEN_MOD=["datos","especiales","cenas","individuales","extras","postres"];
 let colaEdicion=[];
@@ -1598,6 +1617,7 @@ async function buscarFolioPorTel(){
   return "";
 }
 $("confirmaOk").addEventListener("click",async()=>{
+  if (!radio("miPago")){ $("formaFalta").textContent="Elige tu forma de pago."; $("formaSel").scrollIntoView({behavior:"smooth",block:"center"}); return; }
   const btn=$("confirmaOk"); if (btn.dataset.ocupado) return; btn.dataset.ocupado="1";
   const txt=btn.textContent; btn.textContent="Guardando tu pedido…"; btn.disabled=true;
   const w=window.open("","_blank");
@@ -1618,7 +1638,7 @@ $("confirmaOk").addEventListener("click",async()=>{
     ? "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después paga con los datos de arriba y <b>mándanos tu comprobante</b> por WhatsApp o súbelo en \"Consultar mi pedido\"."
     : "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después regresa aquí y <b>paga tu anticipo con el botón azul</b>.";
   $("folioListo").textContent=folio();
-  $("graciasFin").hidden=false; $("graciasRosca").hidden=!$("reyes").checked;
+  $("graciasFin").hidden=false; $("graciasRosca").hidden=true;
   $("btnOtraFecha").hidden = radio("otraReserva")!=="Sí";
   actualizar();
   setTimeout(()=>$("secPago").scrollIntoView({behavior:"smooth",block:"start"}),200);
@@ -1643,6 +1663,10 @@ function pintarMP(){
   $("montoAnticipo").hidden = !registrado;
   $("otraDatos").hidden = !registrado || !!mpPago;
   $("mpTit").hidden = !registrado || !!mpPago;
+  const porDeposito = registrado && !mpPago && radio("miPago")==="Depósito o transferencia";
+  $("otraSumTit").textContent = porDeposito ? "🏦 Paga tu anticipo por depósito o transferencia" : "¿Quieres pagar otra cantidad?";
+  $("otraSumSub").textContent = porDeposito ? "En OXXO con el QR o transfiriendo a la cuenta Spin." : "En OXXO con el QR o por transferencia.";
+  if (porDeposito){ $("otraDatos").open=true; $("mpTit").hidden=true; b.hidden=true; n.hidden=true; return; }
   if (mpPago){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ ¡Gracias! Tu anticipo quedó pagado: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}).`; return; }
   if (!registrado){
@@ -1825,7 +1849,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked, donacionTxt:$("donacion").checked ? val("donacionTxt") : "",
-    total:total(), porCotizar:hayLechon(), formaPago: otraActiva() ? `${otraForma()} · otra cantidad ${fmt(otraMonto())} (por pagar)` : (mpPago ? radio("pago") : "Mercado Pago, OXXO o transferencia (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago: otraActiva() ? `${otraForma()} · otra cantidad ${fmt(otraMonto())} (por pagar)` : (mpPago ? radio("pago") : (radio("miPago") || "Mercado Pago, OXXO o transferencia")+" (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
