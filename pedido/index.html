@@ -447,6 +447,7 @@
 <main>
   <!-- ================= HABLAR CON UNA PERSONA (siempre arriba) ================= -->
   <!-- ================= PANTALLA 0: PORTADA ================= -->
+  <p class="nota" id="demoAviso" hidden style="background:#fff3cd;border:1px solid #e0b84a;border-radius:8px;padding:8px 10px;color:#6b4a00;margin:10px 0 0">🧪 <b>Vista de prueba:</b> aquí no se guarda nada en la hoja. La consulta muestra un pedido de ejemplo y el folio sale como BG-154.</p>
   <section class="p9 inicio" id="secInicio" hidden>
     <p class="inicio-tit">¿Qué quieres hacer?</p>
     <button type="button" class="inicio-btn" id="btnNuevo"><span>🎄</span>Hacer un pedido nuevo</button>
@@ -1564,7 +1565,10 @@ $("modSiguiente").addEventListener("click",()=>{
   $("confirmaModal").hidden=true; modoLista(false);
   modoEdicion=true; irEdicion(colaEdicion.shift());
 });
+/* En la liga de Claude (vista de prueba) no hay conexión a la hoja: se simula. */
+const DEMO = !/(lacocinadebethygaytan\.com|netlify\.app)$/.test(location.hostname);
 async function registrarConFolio(datos){
+  if (DEMO) return {ok:true, folio:"BG-154"};
   if (!SHEET_URL) return null;
   const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(), 12000);
   try{
@@ -1712,7 +1716,9 @@ $("consBtn").addEventListener("click",async()=>{
   const q = num ? "BG-"+num : tel;
   const b=$("consBtn"), t=b.textContent; b.textContent="Buscando…"; b.disabled=true;
   try{
-    const r=await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)+"&t="+Date.now()); const j=await r.json();
+    const j = DEMO ? {ok:true, pedidos:[{folio:"BG-153", ocasion:"Navidad", fecha:"23 de diciembre", hora:"18:00", total:3200, anticipo:1600,
+        platillos:"2 × Rollo de carne con tocino doradito — $3,200; ½ docena de bisquets de mantequilla (cortesía)", gravy:"Rollo #1: Champiñones; Rollo #2: Ciruela", formaPago:"Tarjeta con Mercado Pago · pagado"}]}
+      : await (await fetch(SHEET_URL+"?accion=consulta&q="+encodeURIComponent(q)+"&t="+Date.now())).json();
     if (j.ok && j.pedidos && j.pedidos.length) pintarConsulta(j.pedidos[0]);
     else $("consAviso").textContent="No encontramos ese pedido. Revisa el número o escríbenos por WhatsApp al 618 170 8511.";
   }catch(_){ $("consAviso").textContent="No pudimos consultar en este momento. Intenta de nuevo en un minuto."; }
@@ -1742,9 +1748,8 @@ $("consEnviar").addEventListener("click",async()=>{
   if (!consArchivo){ e.textContent="Elige la foto o el PDF de tu comprobante."; return; }
   const b=$("consEnviar"), t=b.textContent; b.textContent="Enviando…"; b.disabled=true;
   try{
-    const r=await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
-      body:JSON.stringify({tipo:"comprobante", folio:consPedido.folio, comprobante:consArchivo})});
-    const j=await r.json();
+    const j = DEMO ? {ok:true} : await (await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+      body:JSON.stringify({tipo:"comprobante", folio:consPedido.folio, comprobante:consArchivo})})).json();
     if (j.ok){ e.style.color="#16803f"; e.textContent="✅ ¡Listo! Recibimos tu comprobante para el pedido "+consPedido.folio+". Bethy lo revisará."; $("consFile").value=""; consArchivo=null; }
     else e.textContent="No se pudo guardar tu comprobante. Mándalo por WhatsApp al 618 170 8511.";
   }catch(_){ e.textContent="No se pudo enviar. Revisa tu internet o mándalo por WhatsApp al 618 170 8511."; }
@@ -1906,6 +1911,7 @@ function restaurar(){
   }
   $("fecha").insertAdjacentHTML("beforeend", op.join("")); }
 llenarHoras();
+if (DEMO) $("demoAviso").hidden=false;
 pantalla(9);
 restaurar();
 window.scrollTo(0,0);
