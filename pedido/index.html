@@ -894,7 +894,7 @@ const MENU = {
     {id:"lomo6", n:"Lomo relleno con frutos secos", d:"Pídelo para el número de personas que estarán en tu mesa.", p:2100, rp:"6 personas", img:"lomo6"},
     {id:"pavo", n:"Pavo navideño", d:"Súper jugoso, con la piel tostadita y lleno de ternura por dentro.", p:4800, m:2500, rp:"25–30 personas", rm:"12–15 personas", img:"pavo"},
     {id:"pierna", n:"Pierna horneada", d:"¡Súper jugosa con todo y su maravilloso sabor!", p:4800, m:2500, rp:"25–30 personas", rm:"12–15 personas", img:"pierna"},
-    {id:"costillar", n:"Costillar de cerdo a la naranja", d:"De horneado lento, jugoso, se desprende suavemente del hueso. También lo puedes pedir en tamarindo picosito.", p:2100, rp:"4 personas", img:"costillar",
+    {id:"costillar", n:"Costillar de cerdo a la naranja", d:"De horneado lento, jugoso, se desprende suavemente del hueso. También lo puedes pedir en tamarindo picosito.", p:2100, rp:"4 personas", img:"costillar", sinGravy:true,
       extra:{label:"Salsa", ops:["Naranja","Tamarindo picosito"]}},
     {id:"rollo", n:"Rollo de carne con tocino doradito", d:"Relleno de verduras y queso.", p:1600, rp:"12 personas", img:"rollo"}
   ],
@@ -1177,7 +1177,7 @@ function mensaje(pant){
     const l=lineas(g); if(!l.length) continue;
     m+=`\n*${TIT[g]}*\n`+l.join("\n")+"\n";
     if (g==="especial" && gravyTexto("especial").length) m+=`*Gravy:*\n`+gravyTexto("especial").map(x=>"  - "+x).join("\n")+"\n";
-    if (g==="principales") m+=`*Gravy (1 por cena):*\n`+gravyTexto("principales").map(x=>"  - "+x).join("\n")+"\n";
+    if (g==="principales" && gravyTexto("principales").length) m+=`*Gravy (1 por cena):*\n`+gravyTexto("principales").map(x=>"  - "+x).join("\n")+"\n";
     if (g==="individuales") m+=`*Gravy:*\n`+gravyTexto("individuales").map(x=>"  - "+x).join("\n")+"\n";
   }
   { const n=[...MENU.principales,...MENU.especial].reduce((a,it)=>a+piezas(it),0);
@@ -1255,8 +1255,8 @@ function faltaEn(k){
   for (const [kk,g] of [["cenas","principales"],["individuales","individuales"]]){
     if (k!==kk) continue;
     const sl=document.querySelector(`.sel-plato[data-grupo="${g}"]`), f=[];
-    if (sl.value && !slotsDe(g).some(x=>x.key.split("|")[0]===sl.value) && (!slotsDe(g).length || gravySel["pre|"+sl.value])){
-      if (!gravySel["pre|"+sl.value]) f.push("elegir tu gravy");
+    if (sl.value && !(piezas(byId[sl.value])>0) && (!MENU[g].some(it=>piezas(it)>0) || gravySel["pre|"+sl.value])){
+      if (!gravySel["pre|"+sl.value] && !byId[sl.value].sinGravy) f.push("elegir tu gravy");
       f.push("agregar tu platillo con el botón +");
     } else if (!sl.value && !MENU[g].some(it=>piezas(it)>0)) f.push(g==="principales"?"elegir tu cena":"elegir tu platillo");
     else if (gravyFaltaEn(g)) f.push(g==="principales"?"elegir el gravy de cada cena":"elegir el gravy de tus platos");
