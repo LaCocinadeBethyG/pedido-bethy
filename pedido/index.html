@@ -705,6 +705,7 @@
         <div class="cuenta"><div><b>🏦 Transferencia a este número</b><span>2242 1701 9006 5468</span><small style="display:block;font-size:12.5px;color:#6a615d">También puedes dictarlo en la caja de OXXO.</small></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div>
       </div>
     </details>
+    <button type="button" class="link-otra" id="cambiarAMP" hidden>← Mejor pago en línea con Mercado Pago</button>
     <div id="pagoAcuerdo" class="panel" hidden>
       <p class="nota" style="font-size:16px">🏦 Esta opción requiere que salgas del formulario, hagas tu pago en tu banco y regreses a subir el comprobante. <b>¿Estás de acuerdo?</b></p>
       <div class="fila" style="display:flex;gap:8px;margin-top:8px">
@@ -894,7 +895,7 @@ const MENU = {
     {id:"lomo6", n:"Lomo relleno con frutos secos", d:"Pídelo para el número de personas que estarán en tu mesa.", p:2100, rp:"6 personas", img:"lomo6"},
     {id:"pavo", n:"Pavo navideño", d:"Súper jugoso, con la piel tostadita y lleno de ternura por dentro.", p:4800, m:2500, rp:"25–30 personas", rm:"12–15 personas", img:"pavo"},
     {id:"pierna", n:"Pierna horneada", d:"¡Súper jugosa con todo y su maravilloso sabor!", p:4800, m:2500, rp:"25–30 personas", rm:"12–15 personas", img:"pierna"},
-    {id:"costillar", n:"Costillar de cerdo a la naranja", d:"De horneado lento, jugoso, se desprende suavemente del hueso. También lo puedes pedir en tamarindo picosito.", p:2100, rp:"4 personas", img:"costillar", sinGravy:true,
+    {id:"costillar", n:"Costillar de cerdo a la naranja", d:"De horneado lento, jugoso, se desprende suavemente del hueso. También lo puedes pedir en tamarindo picosito.", p:2100, rp:"4 personas", img:"costillar",
       extra:{label:"Salsa", ops:["Naranja","Tamarindo picosito"]}},
     {id:"rollo", n:"Rollo de carne con tocino doradito", d:"Relleno de verduras y queso.", p:1600, rp:"12 personas", img:"rollo"}
   ],
@@ -1566,6 +1567,11 @@ function modoLista(on){
   }
 }
 $("confirmaVolver").addEventListener("click",()=>modoLista(true));
+$("cambiarAMP").addEventListener("click",()=>{
+  const r=document.querySelector('input[name="miPago"][value="Pago en línea (Mercado Pago)"]'); if (r) r.checked=true;
+  $("otraDatos").open=false; pintarMP(); actualizar(); guardar();
+  setTimeout(()=>$("pagoMP").scrollIntoView({behavior:"smooth",block:"center"}),100);
+});
 $("confirmaCerrar").addEventListener("click",()=>{ modoLista(false); $("confirmaModal").hidden=true; });
 document.querySelectorAll('input[name="miPago"]').forEach(e=>e.addEventListener("change",()=>{ $("formaFalta").textContent=""; }));
 $("modCancelar").addEventListener("click",()=>modoLista(false));
@@ -1637,8 +1643,8 @@ $("confirmaOk").addEventListener("click",async()=>{
   const url=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje())}`;
   if (w && !w.closed) w.location.href=url; else window.open(url,"_blank");
   registrado=true; guardar(); $("navAtras").hidden=true;
-  $("graciasFin").innerHTML = otraActiva()
-    ? "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después paga con los datos de arriba y <b>mándanos tu comprobante</b> por WhatsApp o súbelo en \"Consultar mi pedido\"."
+  $("graciasFin").innerHTML = (otraActiva() || radio("miPago")==="Depósito o transferencia")
+    ? "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después paga en OXXO o por transferencia con los datos de arriba y <b>mándanos tu comprobante</b> por WhatsApp o súbelo en \"Consultar mi pedido\"."
     : "¡Gracias! Tu confirmación se abrió en WhatsApp: toca enviar ahí para que Bethy la reciba. Después regresa aquí y <b>paga tu anticipo con el botón azul</b>.";
   $("folioListo").textContent=folio();
   $("graciasFin").hidden=false; $("graciasRosca").hidden=true;
@@ -1670,6 +1676,7 @@ function pintarMP(){
   const porDeposito = registrado && !mpPago && radio("miPago")==="Depósito o transferencia";
   $("otraSumTit").textContent = porDeposito ? "🏦 Paga tu anticipo por depósito o transferencia" : "¿Quieres pagar otra cantidad?";
   $("otraSumSub").textContent = porDeposito ? "En OXXO con el QR o transfiriendo a la cuenta Spin." : "En OXXO con el QR o por transferencia.";
+  $("cambiarAMP").hidden = !porDeposito;
   if (porDeposito){ $("otraDatos").open=true; $("mpTit").hidden=true; b.hidden=true; n.hidden=true; return; }
   if (mpPago){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ ¡Gracias! Tu anticipo quedó pagado: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}).`; return; }
