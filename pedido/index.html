@@ -482,7 +482,7 @@
 
   <section class="portada p0">
     <div class="portada-txt">
-      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de esta otra cena; no puede ser la misma fecha. Al confirmarlo te damos su propio número de consulta.</div>
+      <div class="incluye" id="notaSegundo" hidden style="margin-bottom:12px">📅 <b>Pedido para otra fecha.</b> Ya enviamos tu primer pedido. Elige el día de esta otra cena; no puede ser la misma fecha. Al confirmarlo te damos su propio número de orden.</div>
       <div class="dos-col">
         <div class="sub">
           <h3>Tus datos</h3>
@@ -667,7 +667,7 @@
       <p>Asignamos un número de pedido con depósito del 50%.</p>
       <p><b>Sin depósito no hay reservación.</b></p>
     </div>
-    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
+    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de orden es<span class="folio-grande" id="folioListo"></span><span id="pagoListoUlt"><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena y <b>guarda captura de tu comprobante</b>.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
     <div class="aviso-pago aviso-verde" id="avisoConfirma">
       <p><b>👇 Con el botón verde de abajo se envía tu pedido a WhatsApp.</b></p>
@@ -1153,7 +1153,7 @@ const depRojo = h => h.replace(/<b>Depósito para apartar \(50%\):\s*/g,'<b styl
 function mensaje(pant){
   const oc=ocasion(), ocT = oc ? oc.charAt(0)+oc.slice(1).toLowerCase() : "";
   let m=(pant?"":`Hola Bethy, esta es mi confirmación de orden.\n\n`)+(folioCorto
-    ? `🎄 *Tu número de consulta de orden es:* *${folioCorto}*\n${ocT?ocT+" · ":""}${diaTexto()}, ${val("hora")} hrs\n_La NUEVA cocina de Bethy_\n\n*Nombre:*`
+    ? `🎄 *Tu número de orden es:* *${folioCorto}*\n${ocT?ocT+" · ":""}${diaTexto()}, ${val("hora")} hrs\n_La NUEVA cocina de Bethy_\n\n*Nombre:*`
     : `🎄 *ORDEN ${folio()} – La NUEVA cocina de Bethy*\n\n*Nombre:*`)+` ${val("nombre")}\n*Tel:* ${val("tel")}\n*Entrega:* ${diaTexto()}, ${val("hora")} hrs\n*Recoge en:* La Cocina de Bethy, Cerro del Consuelo #104\n*Quién recoge:* ${recibe()}\n`;
   for (const g of Object.keys(MENU)){
     const l=lineas(g); if(!l.length) continue;
