@@ -375,6 +375,8 @@
   .dat-pago{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
   .dat-pago h3{margin:0 0 4px;font-size:15px;color:var(--rojo-osc)}
   .qr-oxxo{display:block;width:200px;max-width:70%;margin:8px auto 4px;padding:10px;background:#fff;border:1px solid #ddd;border-radius:8px;image-rendering:pixelated}
+  .aviso-conf{background:#fff3cd;border:1px solid #e0b84a;border-radius:10px;padding:10px 12px;color:#6b4a00;font-size:15.5px;margin:0 0 10px}
+  .pago-tit{margin:4px 0 8px;font-size:16px;color:var(--rojo-osc)}
   .pago-listo{background:#eaf7ee;border:2px solid #16803f;border-radius:10px;padding:10px 12px;color:#14532d;margin:0 0 10px;font-size:15.5px}
   .anticipo{font-size:18px;font-weight:800;color:#16803f;margin:4px 0 10px}
   .enviar{font-size:15px;line-height:1.15;text-align:left}
@@ -656,44 +658,33 @@
 
   <section class="p8" id="secPago" hidden>
     <h2>Forma de pago *</h2>
-    <div class="aviso-item" style="margin:0 0 10px">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
+    <p class="aviso-conf" id="avisoConfirma">🔒 <b>Primero confirma tu pedido</b> con el botón verde de abajo: se envía a WhatsApp y regresas aquí para pagar.</p>
+    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
     <p class="anticipo" id="montoAnticipo"></p>
     <p class="nota" style="background:var(--verde-bg);border-radius:8px;padding:8px 10px;color:#335f1c">💵 Al recoger se acepta el pago del resto del pedido.</p>
     <fieldset class="pills" hidden><div class="fila">
       <label><input type="radio" name="pago" value="Tarjeta con Mercado Pago" checked> 💳 Mercado Pago (tarjeta de débito o crédito)</label>
     </div></fieldset>
-
     <div id="pagoTrans" hidden></div><div id="pagoDimo" hidden></div>
-    <div id="pagoListo" class="pago-listo" hidden>✅ Tu número de consulta de orden es<span class="folio-grande" id="folioListo"></span>Guárdalo: con él puedes consultar tu pedido y subir tu comprobante en "Consultar mi pedido".<span id="pagoListoUlt"><br><b>Último paso:</b> paga tu anticipo aquí abajo para apartar tu cena.</span></div>
-    <div class="otra-box" id="otraBox">
-      <label><input type="checkbox" id="otraChk"> Quiero pagar otra cantidad</label>
-      <div id="otraOpc" hidden style="margin-top:10px">
-        <fieldset class="pills vertical"><legend>¿Cómo vas a pagar? *</legend><div class="fila">
-          <label><input type="radio" name="otraForma" value="Transferencia (CLABE)"> 🏦 Transferencia (CLABE)</label>
-          <label><input type="radio" name="otraForma" value="Depósito en OXXO"> 🏪 Depósito en OXXO</label>
-        </div></fieldset>
-        <label class="campo" for="otraMonto">¿Cuánto vas a pagar? *</label>
-        <input type="text" id="otraMonto" inputmode="numeric" placeholder="$0">
-        <p class="nota" style="margin:8px 0 0">Al confirmar tu pedido te mostramos los datos para pagar.</p>
-      </div>
-    </div>
-    <div id="otraDatos" hidden>
-      <p class="nota" style="margin:8px 0 4px"><b>Paga <span id="otraMontoTxt"></span> por <span id="otraFormaTxt"></span></b> a nombre de <b>Beatriz Aviles Mercado</b>. Después mándanos tu comprobante por WhatsApp o súbelo en "Consultar mi pedido".</p>
-      <div class="dat-pago" data-forma="Transferencia (CLABE)"><h3>🏦 Transferencia SPEI a Spin by OXXO</h3>
-        <div class="cuenta"><div><b>CLABE</b><span>7289 6900 0053 0589 01</span></div><button type="button" class="copiar" data-n="728969000053058901">Copiar</button></div>
-        <div class="cuenta" style="margin-top:6px"><div><b>O depósito a tarjeta Banamex</b><span>5204 1674 6574 5396</span></div><button type="button" class="copiar" data-n="5204167465745396">Copiar</button></div></div>
-      <div class="dat-pago" data-forma="Depósito en OXXO"><h3>🏪 Depósito en OXXO · cuenta Spin</h3>
-        <p class="nota" style="margin:0;text-align:center">Muestra este QR en la caja de OXXO</p>
-        <img class="qr-oxxo" alt="QR para depositar en OXXO" src="data:image/png;base64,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">
-        <div class="cuenta"><div><b>Transferencia · número de tarjeta</b><span>2242 1701 9006 5468</span><small style="display:block;font-size:12.5px;color:#6a615d">También puedes dictarlo en la caja de OXXO.</small></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div></div>
-    </div>
+    <div id="otraBox" hidden><input type="checkbox" id="otraChk" hidden><div id="otraOpc" hidden><input type="radio" name="otraForma" value="" hidden><input type="text" id="otraMonto" hidden></div></div>
     <div id="pagoMP" class="panel">
+      <h3 class="pago-tit" id="mpTit" hidden>💳 Pagar mi depósito exacto</h3>
       <p class="nota" id="mpNota" hidden></p>
       <a id="mpBtn" class="enviar" style="background:#009ee3;justify-content:center;text-decoration:none" href="#" target="_blank" rel="noopener" hidden>💳 Pagar mi anticipo</a>
       <p class="nota" id="mpEstado" style="margin-top:8px;font-weight:700" hidden></p>
       <span id="otraCantBtn" hidden></span><span id="otraCantBox" hidden></span>
       <p class="nota guarda-comp" id="guardaComp" hidden>💾 <b>Guarda tu comprobante de pago.</b> Si no pudiste subirlo aquí, mándalo directamente a nuestra conversación de WhatsApp.</p>
     </div>
+    <details class="opc-q" id="otraDatos" hidden>
+      <summary>¿Quieres pagar otra cantidad?<span class="sum-sub">En OXXO con el QR o por transferencia.</span></summary>
+      <div class="opc-cuerpo">
+        <p class="nota" style="margin:0 0 6px">A nombre de <b>Beatriz Aviles Mercado</b> (cuenta Spin). Después mándanos tu comprobante por WhatsApp o súbelo en "Consultar mi pedido".</p>
+        <p class="nota" style="margin:0;text-align:center"><b>🏪 Muestra este QR en la caja de OXXO</b></p>
+        <img class="qr-oxxo" alt="QR para depositar en OXXO" src="data:image/png;base64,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">
+        <div class="cuenta"><div><b>🏦 Transferencia a este número</b><span>2242 1701 9006 5468</span><small style="display:block;font-size:12.5px;color:#6a615d">También puedes dictarlo en la caja de OXXO.</small></div><button type="button" class="copiar" data-n="2242170190065468">Copiar</button></div>
+      </div>
+    </details>
+    <div class="aviso-item" style="margin:14px 0 0">📢 <b>Tenemos muchísima demanda.</b> Por eso, solo se asignan como prioritarios los pedidos con depósito de mínimo el 50%. <b>Sin depósito no hay reservación.</b></div>
     <div id="pagoAcuerdo" class="panel" hidden>
       <p class="nota" style="font-size:16px">🏦 Esta opción requiere que salgas del formulario, hagas tu pago en tu banco y regreses a subir el comprobante. <b>¿Estás de acuerdo?</b></p>
       <div class="fila" style="display:flex;gap:8px;margin-top:8px">
@@ -1142,7 +1133,7 @@ function pagoTexto(){
   let t=`\n*Forma de pago:* ${f}\n`;
   if (f==="Tarjeta con Mercado Pago" && mpPago) t+=`✅ *Anticipo pagado con Mercado Pago:* ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id})\n`;
   else if (f==="Tarjeta con Mercado Pago" && otraCant) t+=`💳 *Pagué una cantidad diferente* con la liga de Mercado Pago. Te mando mi comprobante en este chat.\n`;
-  else if (f==="Tarjeta con Mercado Pago" && !comprobante) t+=`💳 *Mi anticipo de ${fmt(anticipo())} lo pago con Mercado Pago* en el formulario, en cuanto mande esta confirmación.\n`;
+  else if (f==="Tarjeta con Mercado Pago" && !comprobante) t+=`💳 *Mi anticipo de ${fmt(anticipo())} lo pago en el formulario* en cuanto mande esta confirmación (Mercado Pago, OXXO o transferencia).\n`;
   else if (comprobante) t+=`✅ *Ya pagué mi anticipo* y subí el comprobante en el formulario${SHEET_URL?"":". También te lo adjunto en este chat"}.\n`;
   else t+=`✅ *Ya pagué mi anticipo.* Te mando mi comprobante en este chat.\n`;
   return t;
@@ -1611,18 +1602,15 @@ function pintarMP(){
   const a=fmt(anticipo());
   $("pagoListo").hidden = !registrado;
   $("folioListo").textContent = folioCorto || folio();
-  $("pagoListoUlt").hidden = otraActiva() || !!mpPago;
-  $("otraOpc").hidden = !otraActiva();
-  $("otraBox").hidden = registrado;
-  { const on = registrado && otraActiva(); $("otraDatos").hidden = !on;
-    if (on){ $("otraMontoTxt").textContent=fmt(otraMonto()); $("otraFormaTxt").textContent=otraForma()||"";
-      document.querySelectorAll("#otraDatos .dat-pago").forEach(d=>d.hidden = d.dataset.forma!==otraForma()); } }
-  if (otraActiva()){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; return; }
+  $("pagoListoUlt").hidden = !!mpPago;
+  $("avisoConfirma").hidden = registrado;
+  $("otraDatos").hidden = !registrado || !!mpPago;
+  $("mpTit").hidden = !registrado || !!mpPago;
   if (mpPago){ b.hidden=true; n.hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true; $("otraCantBox").hidden=true; $("otraCantBtn").hidden=true; $("mpEstado").hidden=false; $("mpEstado").style.color="#16803f";
     $("mpEstado").textContent=`✅ ¡Gracias! Tu anticipo quedó pagado: ${fmt(Math.round(mpPago.monto))} (pago #${mpPago.id}).`; return; }
   if (!registrado){
     b.hidden=true; $("otraCantBtn").hidden=true; $("otraCantBox").hidden=true; $("guardaComp").hidden=true; $("compBox").hidden=true;
-    n.hidden=false; n.innerHTML="🔒 <b>Primero confirma tu pedido</b> con el botón verde de abajo. En cuanto lo confirmes, aquí te aparece el botón para pagar tu anticipo con tarjeta."; return;
+    n.hidden=true; return;
   }
   b.hidden=false;
   n.hidden=true; n.innerHTML="";
@@ -1799,7 +1787,7 @@ function datosPedido(){
   return {tipo:"pedido", pedido:folio(), fecha:diaTexto(), hora:val("hora"), nombre:val("nombre"), telefono:val("tel"),
     recoge:recibe(), platillos:plat.join("; "), gravy:grav.join("; "), comentarios:val("obs"),
     otraFecha:radio("otraReserva")==="Sí", rosca:$("reyes").checked, ayuda:ayudaLista().join(", "), donacion:$("donacion").checked, donacionTxt:$("donacion").checked ? val("donacionTxt") : "",
-    total:total(), porCotizar:hayLechon(), formaPago: otraActiva() ? `${otraForma()} · otra cantidad ${fmt(otraMonto())} (por pagar)` : radio("pago")+(mpPago?"":" (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
+    total:total(), porCotizar:hayLechon(), formaPago: otraActiva() ? `${otraForma()} · otra cantidad ${fmt(otraMonto())} (por pagar)` : (mpPago ? radio("pago") : "Mercado Pago, OXXO o transferencia (por pagar)"), cenaEspecialFin: espFinActivo() ? val("espFinProt")+" · "+val("espFinFecha") : "", proveedor: val("proveedor"), provNegocio: val("provNegocio"), provTel: $("provMismo").checked ? "" : val("provTel"), pagoHecho:!!comprobante || (radio("pago")==="Tarjeta con Mercado Pago" && !!mpPago), comprobante:comprobante, anticipo: (radio("pago")==="Tarjeta con Mercado Pago" && mpPago) ? mpPago.monto : "", mpPagoId: mpPago ? mpPago.id : ""};
 }
 $("personaCerrar").addEventListener("click",()=>{ $("personaPanel").hidden=true; });
 $("personaPanel").addEventListener("click",e=>{ if(e.target.id==="personaPanel") $("personaPanel").hidden=true; });
