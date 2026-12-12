@@ -1,8 +1,8 @@
 // Recibe el aviso (webhook) de Mercado Pago cuando un pago se crea o cambia de estado,
-// confirma el pago con Mercado Pago y lo escribe en la hoja "Pedidos La NUEVA cocina de Bethy".
-// Variables secretas en Netlify: MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, GOOGLE_SA_EMAIL, GOOGLE_SA_PRIVATE_KEY.
-// Opcionales: HOJA_PEDIDOS_ID (para probar con una copia), HOJA_PESTANA_PAGOS, HOJA_PESTANA_PEDIDOS.
-import { firmaValida, resumenPago, registrarPago, tokenGoogle, clienteHoja, HOJA_ID_PREDETERMINADA } from "../lib/hoja-pagos.mjs";
+// confirma el pago con Mercado Pago y lo manda al script de Google que lo escribe en la hoja.
+// Variables secretas en Netlify: MP_ACCESS_TOKEN (ya existe), MP_WEBHOOK_SECRET,
+// HOJA_SCRIPT_URL (dirección /exec del script) y HOJA_SCRIPT_CLAVE (la contraseña del script).
+import { firmaValida, resumenPago } from "../lib/mercado-pago.mjs";
 
 export async function procesarAviso(req, env = process.env, fetchImpl = fetch) {
   if (req.method !== "POST") return new Response("Método no permitido", { status: 405 });
@@ -23,18 +23,22 @@ export async function procesarAviso(req, env = process.env, fetchImpl = fetch) {
   if (!r.ok) return Response.json({ error: "Mercado Pago no respondió" }, { status: 502 });
   const pago = resumenPago(await r.json());
 
-  if (!env.GOOGLE_SA_EMAIL || !env.GOOGLE_SA_PRIVATE_KEY) return Response.json({ error: "Faltan variables de Google" }, { status: 500 });
+  if (!env.HOJA_SCRIPT_URL || !env.HOJA_SCRIPT_CLAVE) return Response.json({ error: "Faltan variables del script de Google" }, { status: 500 });
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 9000);
   try {
-    const token = await tokenGoogle({ correo: env.GOOGLE_SA_EMAIL, clave: env.GOOGLE_SA_PRIVATE_KEY, fetchImpl });
-    const hoja = clienteHoja({ hojaId: env.HOJA_PEDIDOS_ID || HOJA_ID_PREDETERMINADA, token, fetchImpl });
-    const res = await registrarPago(hoja, pago, { pestanaPagos: env.HOJA_PESTANA_PAGOS, pestanaPedidos: env.HOJA_PESTANA_PEDIDOS });
-    console.log("Pago registrado", JSON.stringify(res));
-    return Response.json({ ok: true, ...res });
+    const s = await fetchImpl(env.HOJA_SCRIPT_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ clave: env.HOJA_SCRIPT_CLAVE, pago }), redirect: "follow", signal: ctl.signal,
+    });
+    const j = await s.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || `respuesta ${s.status}`);
+    console.log("Pago registrado", JSON.stringify(j));
+    return Response.json({ ok: true, ...j });
   } catch (e) {
-    // Un error aquí hace que Mercado Pago reintente el aviso más tarde.
+    // Un error aquí hace que Mercado Pago reintente el aviso más tarde (la hoja no duplica).
     console.error("No se pudo escribir en la hoja:", e.message);
     return Response.json({ error: "No se pudo escribir en la hoja" }, { status: 500 });
-  }
+  } finally { clearTimeout(t); }
 }
 
 export default (req) => procesarAviso(req);
